@@ -77,7 +77,7 @@ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {}; // 
 // ---- přehrávání hlasu: jedna hláška najednou, fronta vět ----
 const pool = new Map();   // url -> HTMLAudioElement (přednačtené, opakovaně použité)
 const missing = new Set();
-let cur = null;           // právě zní: { token, kind, el? }
+let cur = null;           // právě zní: { token, kind, el?, t0 }
 let tokenN = 0;
 let queue = [];           // věty čekající na konec: { key, kind }
 let gapTimer = null;      // krátká pauza mezi větami (ať se slova nelepí)
@@ -119,7 +119,7 @@ function speak(text, token) {
 
 function start(key, kind) {
   const token = ++tokenN;
-  cur = { token, kind };
+  cur = { token, kind, t0: performance.now() };
   const url = `${BASE}voice/${style}/${key}.mp3`;
   const fallback = () => { release(token); }; // bez robotického záložního hlasu: raději ticho
   if (missing.has(url)) { fallback(); return; }
@@ -143,10 +143,25 @@ function start(key, kind) {
  *  kind "phrase" věta: když něco zní, počká ve frontě (max. 2)
  *  kind "urgent" odpočet / „hraj“ / pauza: když něco zní, předběhne frontu (ale nic nepřeruší)
  */
+// Povel (číslo zóny, strana) musí zaznít na svou dobu. Když předchozí povel ještě doznívá, usekne se mu konec;
+// jinak by se v rychlejším tempu každé druhé číslo vynechalo (nahrávka je o pár desítek ms delší než krok).
+// Usekává se jen dozvuk: povel, který je teprve v půlce, se nechá doříct a nový se přeskočí jako dřív.
+const CALL_CUT_MIN = 0.7;   // podíl nahrávky, který už musel zaznít
+const CALL_CUT_MS = 450;    // totéž v ms, když délku nahrávky ještě neznáme
+function callNearlyDone(c) {
+  const played = performance.now() - c.t0;
+  const dur = c.el && Number.isFinite(c.el.duration) && c.el.duration > 0 ? c.el.duration * 1000 : 0;
+  return dur ? played >= dur * CALL_CUT_MIN : played >= CALL_CUT_MS;
+}
+
 export function say(key, opts = {}) {
   if (voiceMode === 'beeps') { beepFor(key); return; }
   if (voiceMode === 'off' || vol.voice === 0) return;
   const kind = opts.kind || 'call';
+  if (kind === 'call' && cur && cur.kind === 'call' && !gapTimer && !queue.length && callNearlyDone(cur)) {
+    const c = cur; cur = null; lastEnd = performance.now();
+    if (c.el) c.el.pause();
+  }
   if (cur || gapTimer) {
     if (kind === 'phrase') { queue.push({ key, kind }); if (queue.length > 2) queue.shift(); }
     else if (kind === 'urgent') queue.unshift({ key, kind });
