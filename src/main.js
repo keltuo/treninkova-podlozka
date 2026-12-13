@@ -58,8 +58,12 @@ async function boot() {
     setVoiceStyle(s.voiceStyle); setVoiceIndex(s.voiceIdx); setMatVariants(s.matVariants); setVoiceMode(s.voiceMode);
   } catch (e) { /* bez databáze appka pořád běží */ }
   if (new URLSearchParams(location.search).has('demo')) { try { await (await import('./dev/demo.js')).ensureDemoPlayer(); } catch (e) { /* bez dema */ } } // ?demo = ukázkový hráč
-  const shot = new URLSearchParams(location.search).get('shot'); // pomůcka pro snímky do README (src/dev/shots.js)
-  if (shot) { const m = await import('./dev/shots.js'); await m.run(shot); return; }
+  // Pomůcka pro snímky do README (src/dev/shots.js) před spuštěním SMAŽE všechna data, proto existuje jen při vývoji
+  // (npm run dev). Do sestavené aplikace se díky podmínce vůbec nedostane, takže odkaz s ?shot= nikomu nic nesmaže.
+  if (import.meta.env.DEV) {
+    const shot = new URLSearchParams(location.search).get('shot');
+    if (shot) { const m = await import('./dev/shots.js'); await m.run(shot); return; }
+  }
   go('intro');
 }
 boot();

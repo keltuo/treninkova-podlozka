@@ -1,5 +1,6 @@
 // Pomůcka pro snímky obrazovek do README: http://localhost:5173/?shot=home (home | intro | drills | faces | result | cards | cardopen | rewards | player | match | parent | report | mats | profiles).
-// Vytvoří ukázkového hráče s trochou postupu a otevře zadanou obrazovku. Mění jen data prohlížeče, ve kterém se spustí.
+// Vytvoří ukázkového hráče s trochou postupu a otevře zadanou obrazovku. POZOR: nejdřív smaže všechna data prohlížeče,
+// ve kterém se spustí. Funguje proto jen při vývoji (npm run dev); v sestavené aplikaci tento soubor není (viz src/main.js).
 import { go } from '../core/router.js';
 import { storage } from '../storage/index.js';
 import { createProfile, saveProfile, addHistory } from '../domain/profiles.js';

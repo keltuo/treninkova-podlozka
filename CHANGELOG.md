@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Opraveno
+- Odkaz s `?shot=…` (vývojová pomůcka na snímky obrazovek) už v sestavené aplikaci nic nedělá. Dřív smazal všechny hráče, historii i nastavení v prohlížeči, kde se otevřel.
+
 ### Přidáno
 - Týdenní report pro trenéra (Rodiče → Data a zabezpečení): obrázek se součty jednoho hráče za týden, který rodič sám pošle nebo uloží. Aplikace nic neodesílá.
 - Hudbu jde vypnout a zapnout přímo v pauze tréninku. Volba se uloží i pro příští tréninky.
