@@ -77,7 +77,7 @@ describe('týdenní report', () => {
     const e = weekReport(history, 'p1', at(2026, 6, 1, 0), name);
     expect([e.sessions, e.seconds, e.activeDays, e.drillsTotal, e.drillsDistinct, e.top.length]).toEqual([0, 0, 0, 0, 0, 0]);
     expect(e.days.length).toBe(7);
-    expect(fmtDelta(e)).toBe('Ani předchozí týden bez tréninku.');
+    expect(fmtDelta(e)).toBe('Také předchozí týden byl bez tréninku.');
   });
 
   it('neznámý hráč a záznam bez cviků nevadí', () => {

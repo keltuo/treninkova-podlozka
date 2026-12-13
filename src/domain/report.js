@@ -72,7 +72,7 @@ export function fmtWeek(r) {
 }
 /** Věta o srovnání s předchozím týdnem. */
 export function fmtDelta(r) {
-  if (!r.sessions && !r.prev.sessions) return 'Ani předchozí týden bez tréninku.';
+  if (!r.sessions && !r.prev.sessions) return 'Také předchozí týden byl bez tréninku.';
   if (!r.prev.sessions) return 'Předchozí týden bez tréninku.';
   if (Math.abs(r.deltaSeconds) < 30) return 'Stejně času jako předchozí týden.';
   return r.deltaSeconds > 0 ? `O ${fmtDuration(r.deltaSeconds)} více než předchozí týden.` : `O ${fmtDuration(-r.deltaSeconds)} méně než předchozí týden.`;

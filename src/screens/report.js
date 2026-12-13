@@ -53,24 +53,27 @@ export default function report(_params, { go, back }) {
     const wkNote = h('div', 'muted'); wkNote.style.fontSize = u(1.5);
     pWeek.append(nav, wkNote);
 
-    const pSend = panel('Odeslání');
     const native = Capacitor.isNativePlatform();
-    const msg = h('div', 'muted', native ? 'Obrázek si pošlete sami, kam chcete. Aplikace nic neodesílá.' : 'Obrázek se uloží do stažených souborů. Aplikace nic neodesílá.');
-    msg.style.fontSize = u(1.5);
+    const HINT = native ? 'Obrázek si pošlete sami, kam chcete. Aplikace nic neodesílá.' : 'Obrázek se uloží do stažených souborů. Aplikace nic neodesílá.';
+    const msg = h('div', 'muted', HINT); msg.style.fontSize = u(1.5);
+    let rev = 0; // číslo aktuálního výběru; potvrzení o uložení platí jen pro výběr, ke kterému patří
     const send = btn(native ? 'Sdílet obrázek' : 'Stáhnout obrázek', 'btn-primary', async () => {
       const p = profiles.find((x) => x.id === state.pid);
+      const mine = rev;
+      const say = (text, color) => { if (mine === rev) { msg.textContent = text; msg.style.color = color; } }; // výběr se mezitím změnil: staré potvrzení se neukáže
       try {
         const how = await saveCanvasPng(reportFileName(state.named ? p.name : '', state.start), canvas);
-        msg.style.color = 'var(--c-sun)';
-        msg.textContent = how === 'shared' ? 'Předáno ke sdílení.' : how === 'cancelled' ? 'Sdílení zrušeno, nic se neodeslalo.' : 'Obrázek je uložený ve stažených souborech.';
-      } catch (e) { msg.style.color = '#FF6B6B'; msg.textContent = 'Obrázek se nepodařilo uložit.'; }
+        say(how === 'shared' ? 'Předáno ke sdílení.' : how === 'cancelled' ? 'Sdílení zrušeno, nic se neodeslalo.' : 'Obrázek je uložený ve stažených souborech.', 'var(--c-sun)');
+      } catch (e) { say('Obrázek se nepodařilo uložit.', '#FF6B6B'); }
     }, { auto: true });
-    send.style.cssText += `;min-height:${u(6)};font-size:${u(2.1)}`;
-    pSend.append(send, msg);
-    side.append(pWho, pWeek, pSend);
+    // tlačítko je v záhlaví, aby bylo vidět i na nízké obrazovce (telefon na šířku) bez posouvání
+    send.style.cssText += `;margin-left:auto;min-height:${u(5)};min-width:0;font-size:${u(1.9)};padding:0 ${u(2.6)}`;
+    head.append(send);
+    side.append(pWho, pWeek, msg);
     body.append(side, canvas);
 
     function paint() {
+      rev++; msg.textContent = HINT; msg.style.color = ''; // nový výběr: potvrzení o předchozím obrázku už neplatí
       const p = profiles.find((x) => x.id === state.pid);
       const r = weekReport(history, p.id, state.start, (id) => names[id] || 'Cvik');
       drawReport(canvas, r, state.named ? p.name : '');
