@@ -1,0 +1,48 @@
+# Změny
+
+Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verze se řídí značkami (tagy) v repozitáři.
+
+## Nevydáno
+
+### Přidáno
+- Obrazovka při tréninku, rozcvičce a zápasu nezhasne. V prohlížeči se používá Screen Wake Lock, v Android aplikaci nativní plugin `KeepAwake`.
+- Hudba na pozadí tréninku: klidná smyčka `assets/audio/music/bg_main.wav`, kterou syntetizuje `scripts/make-music.mjs`.
+
+### Vývoj
+- Automatické testy (Vitest, `npm test`): odměny, skládání tréninku, XP a kontrola, že každý cvik a hláška má nahrávku a každá karta fotku. Testy běží v CI před sestavením webu i APK.
+
+### Opraveno
+- Posuvník „Hudba“ v nastavení pro rodiče dosud nic neovládal, protože hudební soubor v aplikaci chyběl.
+- Odměna „Mistr cviků“ se odemykala už za 36 cviků z 37. Práh je nově počet cviků, které jdou zacvičit na zvolené podložce (37 na běžných podložkách, 19 na podložce Color Dots, kde byla odměna dřív nedosažitelná).
+
+## 1.0.0 – 2026-11-12
+
+První veřejné vydání: web na GitHub Pages a APK pro Android a Android TV.
+
+### Trénink
+- Přehrávač s ukázkou cviku (dvakrát, na přání i pomalu), odpočtem 3‑2‑1 a hlasovými povely Trenéra podle zón podložky.
+- 37 cviků ve čtyřech úrovních včetně přeskoků a kroků po číslech; čtyři jednoduché cviky jednoho směru pro začátečníky.
+- Tempo podle úrovně hráče, hlavní noha dostává většinu cviků a slabší jen občas.
+- Nohy v kopačkách přímo na podložce: pracovní a opěrná noha, klepání špičkou, přísuny podle skutečné velikosti podložky.
+- Volitelná rozcvička jednou denně, méně hlášek během cviku, režim jen s pípnutím nebo bez hlasu.
+- Větší podložka v přehrávači a popisek cviku v záhlaví, rozložení i pro velké televize.
+
+### Hráč a motivace
+- Profily hráčů s dresem oblíbeného klubu a číslem, nebo s jedním z 24 avatarů.
+- XP, 75 odměn v bronzu, stříbře, zlatě a diamantu, týdenní lišta a výzva dne.
+- 169 sběratelských karet ve čtyřech vzácnostech s vlastními popisy hráčů a zajímavostí na rubu.
+- Zápas: kola podle hlasu, cvik na čas s rekordy, sám nebo ve dvou.
+
+### Podložky a vzhled
+- Osm podložek s detailní simulací a barevnými variantami, další lze přidat jedním souborem JSON.
+- Nová grafika: neonové ikony, odměny, štíty úrovní, avatary, rámečky karet, úvod a pozadí se zeleným akcentem.
+- Kluby a ligy pro sezónu 2026/27.
+
+### Rodiče
+- Nastavení úrovně, tempa, délky tréninku, podložky, hlasu a hlasitosti; vlastní tréninky z vybraných cviků po úrovních.
+- PIN se vytváří při prvním vstupu do sekce Rodiče a jde obnovit kontrolním příkladem.
+
+### Ostatní
+- Ovládání dálkovým ovladačem (D‑pad), dotykem i myší.
+- Odkaz `?demo` vytvoří ukázkového hráče Jakuba pro vyzkoušení webové verze.
+- Všechna data zůstávají jen v zařízení, bez účtů a cloudu.
