@@ -34,7 +34,10 @@ export const CHALLENGES = [
   'Zahraj si s tátou nebo mámou nahrávku na podložce 10krát',
 ];
 export const CHALLENGE_XP = 15;
-export const challengeOf = (now = Date.now()) => CHALLENGES[dayKey(now) % CHALLENGES.length];
+/** Pořadové číslo dne (místní čas). Na rozdíl od dayKey roste po jedné i přes konec měsíce a roku. */
+export const dayNumber = (t) => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+// výzvy se střídají popořadě den po dni; podle data (dayKey) by se na přelomu měsíce pořadí rozhodilo a výzva zopakovala
+export const challengeOf = (now = Date.now()) => CHALLENGES[dayNumber(now) % CHALLENGES.length];
 export const challengeDone = (p, now = Date.now()) => p.challengeDay === dayKey(now);
 export async function completeChallenge(p) {
   if (challengeDone(p)) return false;

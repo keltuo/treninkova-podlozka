@@ -9,7 +9,7 @@ import { nextXpReward } from '../domain/rewards.js';
 import { weekOf, WEEK_GOAL, challengeOf, challengeDone, completeChallenge, CHALLENGE_XP, launch } from '../domain/extras.js';
 
 // Domů: hráč, hodnost a postup nahoře, jedno velké tlačítko „Trénink“, pod ním tři jednoduché dlaždice.
-export default function home({ profileId }, { go }) {
+export default function home({ profileId }, { go, back, onBack }) {
   const el = h('section', 'screen');
   el.style.gap = u(1.4);
   (async () => {
@@ -78,9 +78,30 @@ export default function home({ profileId }, { go }) {
     wl.lastChild.style.cssText = `font-weight:700;font-size:${u(1.8)}`;
     wk.append(wl);
     week.forEach((d) => { const c = h('div', ''); c.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:${u(0.2)};width:${u(6)};padding:${u(0.4)} 0;border-radius:var(--r-sm);${d.today ? 'border:1px solid var(--c-sun);background:rgba(var(--acc-rgb),.12)' : 'border:1px solid transparent'};${d.future ? 'opacity:.45' : ''}`; c.innerHTML = `<div style="font-size:${u(1.2)};font-weight:700;color:var(--c-mute);letter-spacing:.08em">${d.label}</div><div style="font-size:${u(1.6)};font-weight:700">${d.num}.${d.month}.</div><div style="font-size:${u(2.4)};display:flex;color:${d.trained ? 'var(--c-sun)' : 'rgba(255,255,255,.22)'};${d.trained ? 'filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.6))' : ''}">${icon(d.trained ? 'star' : 'starO')}</div>`; wk.append(c); });
-    const ch = btn('', 'card', async () => { if (!challengeDone(p) && await completeChallenge(p)) { paintCh(); paintXp(); sayGroup('praise', { kind: 'phrase' }); } });
+    // Výzva dne: klepnutí jen otevře detail; splnění se zapíše až po potvrzení, aby si ji hráč neodklikl omylem
+    const ch = btn('', 'card', () => { if (!challengeDone(p)) openChallenge(); });
+    const openChallenge = () => {
+      const others = [...el.children];
+      others.forEach((n) => { n.inert = true; });
+      const box = h('div', 'absolute inset-0 flex flex-col items-center justify-center');
+      box.style.cssText += `;z-index:30;gap:${u(2)};padding:${u(4)};text-align:center;background:rgba(0,0,0,.92);backdrop-filter:blur(8px)`;
+      const eb = h('div', 'eyebrow', `Výzva dne · +${CHALLENGE_XP} XP`); eb.style.color = 'var(--c-sun)';
+      const tt = h('div', 'title'); tt.textContent = challengeOf(); tt.style.cssText += `;font-size:${u(3.6)};max-width:${u(70)}`;
+      const note = h('div', 'muted', 'Splň výzvu a potom to potvrď.'); note.style.fontSize = u(2);
+      const close = () => { box.remove(); others.forEach((n) => { n.inert = false; }); onBack(back); ch.focus(); };
+      const opened = Date.now();
+      const yes = btn(`${icon('check')}Splnil jsem`, 'btn-primary', async () => {
+        if (Date.now() - opened < 600) return; // druhé klepnutí hned po otevření není potvrzení
+        if (await completeChallenge(p)) { paintCh(); paintXp(); sayGroup('praise', { kind: 'phrase' }); }
+        close();
+      });
+      const no = btn(`${icon('back')}Zpět`, 'btn', close);
+      const acts = h('div', 'flex'); acts.style.gap = u(2); acts.append(yes, no);
+      box.append(eb, tt, note, acts); el.appendChild(box);
+      onBack(close); yes.focus();
+    };
     ch.style.cssText += `;text-align:left;display:flex;flex-direction:column;gap:${u(0.5)};padding:${u(0.9)} ${u(1.4)};border-radius:var(--r-btn);width:${u(30)};min-width:0`;
-    const paintCh = () => { const dn = challengeDone(p); ch.style.borderColor = dn ? 'var(--c-sun)' : ''; ch.innerHTML = `<div class="eyebrow" style="color:var(--c-sun)">Výzva dne · ${dn ? 'splněno' : `+${CHALLENGE_XP} XP`}</div><div style="font-weight:700;font-size:${u(1.45)};line-height:1.25">${challengeOf()}</div><div style="font-size:${u(1.3)};color:var(--c-mute)">${dn ? 'Skvělé, zítra bude nová výzva' : 'Až ji splníš, stiskni OK'}</div>`; };
+    const paintCh = () => { const dn = challengeDone(p); ch.style.borderColor = dn ? 'var(--c-sun)' : ''; ch.innerHTML = `<div class="eyebrow" style="color:var(--c-sun)">Výzva dne · ${dn ? 'splněno' : `+${CHALLENGE_XP} XP`}</div><div style="font-weight:700;font-size:${u(1.45)};line-height:1.25">${challengeOf()}</div><div style="font-size:${u(1.3)};color:var(--c-mute)">${dn ? 'Skvělé, zítra bude nová výzva' : 'Klepni a potvrď, až ji splníš'}</div>`; };
     paintCh();
     const mid2 = h('div', 'flex items-stretch'); mid2.style.gap = u(1.6); mid2.append(wk, ch);
 

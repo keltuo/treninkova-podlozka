@@ -4,7 +4,11 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Změněno
+- Výzva dne se už nesplní jedním klepnutím: karta otevře detail a splnění se zapíše až po potvrzení „Splnil jsem“.
+
 ### Opraveno
+- Výzvy dne se střídají popořadě i přes konec měsíce (dřív se na přelomu měsíce jedna zopakovala).
 - Po rychlém otočení telefonu už obrazovka nezůstane posunutá do strany s uříznutou podložkou.
 - Po splnění výzvy dne se na obrazovce hráče hned přepočítají XP, lišta postupu i body zbývající k další odměně (dřív až po znovunačtení).
 - Když prohlížeč zablokuje přehrání zvukového efektu, aplikace už zbytečně nehledá neexistující soubor MP3.
