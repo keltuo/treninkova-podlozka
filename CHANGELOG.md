@@ -9,6 +9,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 - Hudba na pozadí tréninku: klidná smyčka `assets/audio/music/bg_main.wav`, kterou syntetizuje `scripts/make-music.mjs`.
 
 - Webová verze je instalovatelná aplikace (PWA): jde přidat na plochu na iPadu, iPhonu, Androidu i počítači a běží bez internetu. Základ aplikace se uloží hned, hlasy Trenéra se dotáhnou na pozadí, fotky karet a loga klubů při prvním zobrazení.
+- Na telefonu drženém na výšku se místo nečitelně malého rozhraní zobrazí výzva k otočení. Android aplikace i nainstalovaná webová aplikace se spouštějí rovnou na šířku.
 
 ### Vývoj
 - Automatické testy (Vitest, `npm test`): odměny, skládání tréninku, XP a kontrola, že každý cvik a hláška má nahrávku a každá karta fotku. Testy běží v CI před sestavením webu i APK. Pokrývají i service worker a zámek displeje.
