@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "cap:sync": "vite build && cap sync android",
     "android:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
+    "android:debug-mac": "npm run cap:sync && cd android && ./gradlew assembleDebug",
     "build:web": "vite build --config vite.config.web.js",
     "test": "vitest run"
   },

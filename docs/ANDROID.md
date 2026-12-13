@@ -11,6 +11,8 @@ cd android
 ./gradlew assembleDebug          # Windows: .\gradlew.bat assembleDebug
 ```
 
+Totéž jedním příkazem: `npm run android:debug` na Windows, `npm run android:debug-mac` na macOS a Linuxu.
+
 APK najdete v `android/app/build/outputs/apk/debug/app-debug.apk`. Do televize se dá nahrát přes ADB (`adb install app-debug.apk`) nebo z USB.
 
 ## Stálý podpisový klíč
