@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Změněno
+- Hudba k tréninku je svižnější a sportovnější: stadionový rytmus (buben, tlesknutí, běžící bas, krátké akordy) ve 124 úderech za minutu místo klidné smyčky.
+
 ## 1.2.1 – 2026-12-13
 
 První vydání s ostrým APK podepsaným stálým klíčem. Přes starší verzi ho je potřeba nainstalovat po odinstalaci (data předtím zálohujte v Rodiče → Data a zabezpečení); další verze už půjdou instalovat přes sebe.
