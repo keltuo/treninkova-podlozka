@@ -26,8 +26,24 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run cap:sync
+      # Stálý podpisový klíč (Settings → Secrets and variables → Actions), návod v docs/ANDROID.md.
+      # Bez něj se APK podepíše náhodným klíčem a nepůjde nainstalovat přes starší verzi.
+      - name: Podpisový klíč
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/release.keystore
+            echo "ANDROID_KEYSTORE_FILE=release.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Chybí secret ANDROID_KEYSTORE_BASE64, APK bude podepsané náhodným ladicím klíčem."
+          fi
       - name: Sestavení APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug

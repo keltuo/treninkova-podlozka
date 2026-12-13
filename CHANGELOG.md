@@ -4,7 +4,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
-Připravovaná verze 1.1.0.
+## 1.1.0 – 2026-12-13
 
 ### Přidáno
 - Číslo verze, datum sestavení a commit jsou vidět v Rodiče → O aplikaci. Verze webu i Android aplikace se bere z jednoho místa (`package.json`).
@@ -16,6 +16,7 @@ Připravovaná verze 1.1.0.
 - Záloha a obnova dat v Rodiče → Data a zabezpečení. Záloha uloží hráče, historii a vlastní tréninky do souboru; obnova je sloučí s daty v zařízení a nic nesmaže, takže jde spojit postup ze dvou zařízení. PIN a nastavení zařízení se nezálohují.
 
 ### Vývoj
+- Android aplikaci lze podepisovat stálým klíčem (lokálně i na GitHubu), takže novou verzi jde nainstalovat přes starou. Návod je v `docs/ANDROID.md`.
 - Automatické testy (Vitest, `npm test`): odměny, skládání tréninku, XP a kontrola, že každý cvik a hláška má nahrávku a každá karta fotku. Testy běží v CI před sestavením webu i APK. Pokrývají i service worker, zámek displeje a slučování dat při obnově ze zálohy.
 
 ### Opraveno

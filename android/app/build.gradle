@@ -6,6 +6,16 @@ def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json'))
 def appVersionParts = appVersion.tokenize('.-+').take(3).collect { it.toInteger() }
 def appVersionCode = appVersionParts[0] * 10000 + appVersionParts[1] * 100 + appVersionParts[2]
 
+// Stálý podpisový klíč: bez něj se APK podepíše náhodným ladicím klíčem daného počítače a novou verzi
+// pak nejde nainstalovat přes starou. Údaje se berou ze souboru android/keystore.properties (není v gitu),
+// jinak z proměnných prostředí (CI). Když chybí obojí, zůstává ladicí klíč. Návod: docs/ANDROID.md.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) { keystorePropsFile.withInputStream { keystoreProps.load(it) } }
+def signValue = { String prop, String env -> keystoreProps.getProperty(prop) ?: System.getenv(env) }
+def stableStoreFile = signValue('storeFile', 'ANDROID_KEYSTORE_FILE')
+def hasStableKey = stableStoreFile && rootProject.file(stableStoreFile).exists()
+
 android {
     namespace "cz.kufi.fotbal"
     compileSdk rootProject.ext.compileSdkVersion
@@ -22,8 +32,22 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        stable {
+            if (hasStableKey) {
+                storeFile rootProject.file(stableStoreFile)
+                storePassword signValue('storePassword', 'ANDROID_KEYSTORE_PASSWORD')
+                keyAlias signValue('keyAlias', 'ANDROID_KEY_ALIAS')
+                keyPassword signValue('keyPassword', 'ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (hasStableKey) { signingConfig signingConfigs.stable }
+        }
         release {
+            if (hasStableKey) { signingConfig signingConfigs.stable }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

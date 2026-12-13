@@ -13,6 +13,37 @@ cd android
 
 APK najdete v `android/app/build/outputs/apk/debug/app-debug.apk`. Do televize se dá nahrát přes ADB (`adb install app-debug.apk`) nebo z USB.
 
+## Stálý podpisový klíč
+
+Android dovolí nainstalovat novou verzi přes starou jen tehdy, když jsou obě podepsané stejným klíčem. Bez nastavení se APK podepíše ladicím klíčem počítače, na kterém vzniklo, a ten je na GitHubu při každém sestavení jiný. Klíč stačí vytvořit jednou:
+
+```bash
+cd android
+keytool -genkeypair -v -keystore podlozka.keystore -alias podlozka -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Soubor `podlozka.keystore` a heslo si dobře uschovejte mimo repozitář. Bez nich už aplikaci nepůjde aktualizovat.
+
+**Sestavení na vlastním počítači:** vedle klíče vytvořte `android/keystore.properties` (není v gitu):
+
+```properties
+storeFile=podlozka.keystore
+storePassword=…
+keyAlias=podlozka
+keyPassword=…
+```
+
+**Sestavení na GitHubu:** v repozitáři v Settings → Secrets and variables → Actions přidejte čtyři tajné hodnoty:
+
+| Název | Hodnota |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | výstup `base64 -i podlozka.keystore` |
+| `ANDROID_KEYSTORE_PASSWORD` | heslo k souboru |
+| `ANDROID_KEY_ALIAS` | `podlozka` |
+| `ANDROID_KEY_PASSWORD` | heslo ke klíči (obvykle stejné) |
+
+Kdo má nainstalovanou verzi podepsanou jiným klíčem, musí ji jednou odinstalovat. Postup si předtím uloží v Rodiče → Data a zabezpečení → Zálohovat do souboru.
+
 ## Windows a diakritika v cestě
 
 Gradle neumí cesty s diakritikou. Pomůže ASCII alias disku:
