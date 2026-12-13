@@ -5,6 +5,8 @@ import { saveProfile } from './profiles.js';
 export const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const DAYS = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 export const WEEK_GOAL = 3;
+/** Popisek cíle na kartě týdne. Počítají se dny s tréninkem, ne tréninky: „ze 3 dnů“, „z 5 dnů“. */
+export const weekGoalLabel = (goal) => `${goal === 3 || goal === 4 ? 'ze' : 'z'} ${goal} dnů`;
 
 /** Sedm dnů aktuálního týdne (pondělí první) s údajem, jestli se trénovalo, a nejvyšším počtem hvězd. */
 export function weekOf(history, now = Date.now()) {

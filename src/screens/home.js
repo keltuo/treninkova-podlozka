@@ -6,7 +6,7 @@ import { say, sayGroup, sfx, stopVoice } from '../core/audio.js';
 import { getMat } from '../config/mats.js';
 import { applyTheme, getTeam, teamLogo } from '../ui/theme.js';
 import { nextXpReward } from '../domain/rewards.js';
-import { weekOf, WEEK_GOAL, challengeOf, challengeDone, completeChallenge, CHALLENGE_XP, launch, challengeSeconds, challengeTimerAt, clock } from '../domain/extras.js';
+import { weekOf, WEEK_GOAL, weekGoalLabel, challengeOf, challengeDone, completeChallenge, CHALLENGE_XP, launch, challengeSeconds, challengeTimerAt, clock } from '../domain/extras.js';
 
 // Domů: hráč, hodnost a postup nahoře, jedno velké tlačítko „Trénink“, pod ním tři jednoduché dlaždice.
 export default function home({ profileId }, { go, back, onBack }) {
@@ -71,10 +71,12 @@ export default function home({ profileId }, { go, back, onBack }) {
 
     const hist0 = await listHistory(p.id);
     const week = weekOf(hist0);
-    const wk = h('div', 'card'); wk.style.cssText += `;cursor:default;display:flex;align-items:center;gap:${u(0.8)};padding:${u(0.8)} ${u(1.4)};border-radius:var(--r-btn)`;
+    // karta týdne otevírá Můj pokrok (měsíční přehled)
+    const wk = btn('', 'card', () => go('progress', { profileId: p.id })); wk.setAttribute('aria-label', 'Můj pokrok');
+    wk.style.cssText += `;display:flex;align-items:center;gap:${u(0.8)};padding:${u(0.8)} ${u(1.4)};border-radius:var(--r-btn)`;
     const wl = h('div', 'flex flex-col'); wl.style.cssText = `text-align:left;gap:${u(0.3)};min-width:${u(9)}`;
     const nW = week.filter((d) => d.trained).length;
-    wl.append(h('div', 'eyebrow', 'Tento týden'), h('div', '', `<span style="color:var(--c-sun);font-weight:800">${nW}</span> z ${WEEK_GOAL} tréninků`));
+    wl.append(h('div', 'eyebrow', 'Tento týden'), h('div', '', `<span style="color:var(--c-sun);font-weight:800">${nW}</span> ${weekGoalLabel(WEEK_GOAL)}`));
     wl.lastChild.style.cssText = `font-weight:700;font-size:${u(1.8)}`;
     wk.append(wl);
     week.forEach((d) => { const c = h('div', ''); c.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:${u(0.2)};width:${u(6)};padding:${u(0.4)} 0;border-radius:var(--r-sm);${d.today ? 'border:1px solid var(--c-sun);background:rgba(var(--acc-rgb),.12)' : 'border:1px solid transparent'};${d.future ? 'opacity:.45' : ''}`; c.innerHTML = `<div style="font-size:${u(1.2)};font-weight:700;color:var(--c-mute);letter-spacing:.08em">${d.label}</div><div style="font-size:${u(1.6)};font-weight:700">${d.num}.${d.month}.</div><div style="font-size:${u(2.4)};display:flex;color:${d.trained ? 'var(--c-sun)' : 'rgba(255,255,255,.22)'};${d.trained ? 'filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.6))' : ''}">${icon(d.trained ? 'star' : 'starO')}</div>`; wk.append(c); });

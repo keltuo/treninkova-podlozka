@@ -5,7 +5,14 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 ## Nevydáno
 
 ### Přidáno
+- Můj pokrok: klepnutím na kartu „Tento týden“ se otevře měsíční přehled s kalendářem, součty (tréninkové dny, tréninky, čas cviků) a detailem každého dne. Měsíci jde listovat.
 - Nápověda „Jak to funguje?“ na výběru hráče: co je potřeba, jak probíhá trénink, co aplikace umí a jak ji nainstalovat do televize, včetně tlačítka ke stažení APK.
+
+### Opraveno
+- Karta „Tento týden“ píše „1 ze 3 dnů“ místo „1 z 3 tréninků“. Počítala vždy dny s tréninkem, jen to špatně pojmenovala.
+
+### Změněno
+- Ukázkový hráč (`?demo`) má historii tréninků za dva měsíce, aby šel vidět měsíční přehled.
 
 ## 1.3.0 – 2026-12-13
 

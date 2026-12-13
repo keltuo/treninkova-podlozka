@@ -23,6 +23,7 @@ import myWorkouts from './screens/myWorkouts.js';
 import about from './screens/about.js';
 import report from './screens/report.js';
 import help from './screens/help.js';
+import progress from './screens/progress.js';
 
 // pozadí celé aplikace: tmavé hřiště z linek (obrázek se hledá relativně k index.html)
 document.body.style.background = "#000 url('img/art/bg_menu.webp') center / cover no-repeat";
@@ -49,6 +50,7 @@ register('myWorkouts', myWorkouts);
 register('about', about);
 register('report', report);
 register('help', help);
+register('progress', progress);
 
 initFocus();
 initPwa();

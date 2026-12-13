@@ -84,3 +84,63 @@ export function reportFileName(label, start) {
   const slug = (label || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
   return `report-${slug ? `${slug}-` : ''}${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.png`;
 }
+
+// ---- měsíční přehled (obrazovka Můj pokrok) ----
+/** První den měsíce 00:00 místního času. */
+export function monthStart(ts) { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); }
+/** Posun o celé měsíce; počítá se vždy od prvního dne, takže 31. nikdy nepřeteče do dalšího měsíce. */
+export function addMonths(ts, n) { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth() + n, 1).getTime(); }
+const daysIn = (start) => Math.round((addMonths(start, 1) - start) / 86400000);
+const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+/** „prosinec 2026“ */
+export const fmtMonth = (ts) => { const d = new Date(ts); return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+
+const stats = (list) => ({
+  sessions: list.length,
+  seconds: sum(list, (e) => e.durationSec),
+  activeDays: new Set(list.map((e) => { const d = new Date(e.date); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; })).size,
+});
+
+/**
+ * Přehled jednoho hráče za měsíc začínající v `start` (první den 00:00).
+ * days = dny měsíce s tréninky daného dne (nejstarší první); lead = počet prázdných buněk před prvním dnem (týden začíná pondělím).
+ * prev = stejně dlouhá část předchozího měsíce: u běžícího měsíce dny 1 až dnešek, jinak celý měsíc.
+ */
+export function monthReport(history, profileId, start, drillName = (id) => id, now = Date.now()) {
+  const end = addMonths(start, 1);
+  const mine = history.filter((e) => e.profileId === profileId);
+  const list = mine.filter((e) => inRange(e, start, end)).sort((a, b) => a.date - b.date);
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: daysIn(start) }, (_, i) => {
+    const from = addDays(start, i); const to = addDays(start, i + 1);
+    const entries = list.filter((e) => inRange(e, from, to)).map((e) => ({
+      date: e.date, seconds: e.durationSec || 0, stars: e.stars || 0,
+      // předčasné ukončení se zapisuje až od verze 1.3.0; u starších záznamů se neví (null)
+      aborted: e.aborted === true ? true : e.aborted === false ? false : null,
+      drills: (e.drills || []).map(drillName),
+    }));
+    return {
+      date: from, num: i + 1, sessions: entries.length, seconds: sum(entries, (e) => e.seconds),
+      stars: entries.reduce((m, e) => Math.max(m, e.stars), 0), entries,
+      today: from === today.getTime(), future: from > today.getTime(),
+    };
+  });
+  const running = now >= start && now < end;
+  const prevStart = addMonths(start, -1);
+  // u běžícího měsíce se srovnává stejný počet dnů od začátku (nejvýš celý předchozí měsíc)
+  const span = running ? Math.min(new Date(now).getDate(), daysIn(prevStart)) : daysIn(prevStart);
+  const upTo = running ? addDays(today.getTime(), 1) : end;
+  const cur = stats(list.filter((e) => e.date < upTo));
+  const prev = stats(mine.filter((e) => inRange(e, prevStart, addDays(prevStart, span))));
+  return { start, lead: (new Date(start).getDay() + 6) % 7, days, running, ...cur, prev, deltaSeconds: cur.seconds - prev.seconds };
+}
+/** Povzbudivá věta o srovnání s minulým měsícem. Horší měsíc se nevyčítá: obrazovku čte dítě. */
+export function fmtMonthDelta(r) {
+  if (!r.sessions) return r.running ? 'Tento měsíc ještě čeká na první trénink.' : 'V tomto měsíci nebyl žádný trénink.';
+  if (!r.prev.sessions) return r.running ? 'Minulý měsíc bez tréninku, teď to jede!' : 'Měsíc předtím byl bez tréninku.';
+  const part = r.running ? 've stejné části minulého měsíce' : 'minulý měsíc';
+  if (r.deltaSeconds >= 30) return `O ${fmtDuration(r.deltaSeconds)} více než ${part}.`;
+  return `${r.running ? 'Ve stejné části minulého měsíce' : 'Minulý měsíc'}: ${fmtDuration(r.prev.seconds)}.`;
+}
+/** „1 trénink“, „3 tréninky“, „5 tréninků“ */
+export const pluralSessions = (n) => `${n} ${n === 1 ? 'trénink' : n >= 2 && n <= 4 ? 'tréninky' : 'tréninků'}`;
