@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CHALLENGES, challengeOf, dayNumber } from '../src/domain/extras.js';
+import { CHALLENGES, challengeOf, dayNumber, challengeSeconds, challengeTimerAt, clock, TIMER_PREP_SEC } from '../src/domain/extras.js';
 
 const day = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
 
@@ -24,5 +24,44 @@ describe('výzva dne', () => {
     expect(dayNumber(day(2027, 3, 29)) - dayNumber(day(2027, 3, 28))).toBe(1);
     expect(dayNumber(day(2026, 10, 26)) - dayNumber(day(2026, 10, 25))).toBe(1);
     expect(dayNumber(day(2027, 1, 1)) - dayNumber(day(2026, 12, 31))).toBe(1);
+  });
+});
+
+describe('časovač výzvy', () => {
+  it('délku pozná jen u výzev na čas', () => {
+    expect(challengeSeconds('Udrž míč pod kontrolou 30 sekund bez zastavení')).toBe(30);
+    expect(challengeSeconds('Vydrž 5 sekund na jedné noze')).toBe(5);
+    expect(challengeSeconds('Udělej 10 přeskoků míče na každou nohu')).toBe(0);
+    expect(challengeSeconds('')).toBe(0);
+    expect(challengeSeconds(undefined)).toBe(0);
+  });
+
+  it('aspoň jedna výzva v nabídce je na čas a žádná nemá nesmyslnou délku', () => {
+    const secs = CHALLENGES.map(challengeSeconds);
+    expect(secs.some((s) => s > 0)).toBe(true);
+    expect(secs.every((s) => s === 0 || (s >= 5 && s <= 300))).toBe(true);
+  });
+
+  it('nejdřív 5 sekund přípravy: Připravit 5–3, Pozor 2–1', () => {
+    expect(TIMER_PREP_SEC).toBe(5);
+    expect(challengeTimerAt(0, 30)).toEqual({ phase: 'prep', count: 5, text: 'Připravit' });
+    expect(challengeTimerAt(2999, 30)).toEqual({ phase: 'prep', count: 3, text: 'Připravit' });
+    expect(challengeTimerAt(3000, 30)).toEqual({ phase: 'prep', count: 2, text: 'Pozor' });
+    expect(challengeTimerAt(4999, 30)).toEqual({ phase: 'prep', count: 1, text: 'Pozor' });
+  });
+
+  it('na Start! se začne měřit celá doba výzvy (5 s přípravy + 30 s cvičení)', () => {
+    expect(challengeTimerAt(5000, 30)).toEqual({ phase: 'run', count: 30, text: 'Start!' });
+    expect(challengeTimerAt(6000, 30)).toEqual({ phase: 'run', count: 29, text: 'Běží čas' });
+    expect(challengeTimerAt(34999, 30)).toEqual({ phase: 'run', count: 1, text: 'Běží čas' });
+    expect(challengeTimerAt(35000, 30).phase).toBe('done');
+    expect(challengeTimerAt(99999, 30)).toEqual({ phase: 'done', count: 0, text: 'Hotovo!' });
+  });
+
+  it('čas se zobrazuje jako minuty a sekundy', () => {
+    expect(clock(30)).toBe('00:30');
+    expect(clock(5)).toBe('00:05');
+    expect(clock(90)).toBe('01:30');
+    expect(clock(0)).toBe('00:00');
   });
 });

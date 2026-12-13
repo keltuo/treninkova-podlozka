@@ -39,6 +39,24 @@ export const dayNumber = (t) => { const d = new Date(t); return Math.round(Date.
 // výzvy se střídají popořadě den po dni; podle data (dayKey) by se na přelomu měsíce pořadí rozhodilo a výzva zopakovala
 export const challengeOf = (now = Date.now()) => CHALLENGES[dayNumber(now) % CHALLENGES.length];
 export const challengeDone = (p, now = Date.now()) => p.challengeDay === dayKey(now);
+
+// ---- časovač u výzev na čas ----
+/** Kolik sekund výzva trvá, když je na čas („… 30 sekund …“); jinak 0. */
+export const challengeSeconds = (text) => { const m = /(\d+)\s*sekund/i.exec(text || ''); return m ? Math.min(600, Number(m[1])) : 0; };
+export const TIMER_PREP_SEC = 5; // čas na přípravu před startem, aby hráč stihl dojít k míči
+/**
+ * Stav časovače výzvy v čase ms od spuštění: nejdřív příprava 5…1 („Připravit“, od dvojky „Pozor“),
+ * pak běží celá doba výzvy (první sekundu s nápisem „Start!“), nakonec hotovo.
+ * Vrací { phase: 'prep' | 'run' | 'done', count, text }; count = číslo k zobrazení (sekundy).
+ */
+export function challengeTimerAt(ms, sec) {
+  const prep = TIMER_PREP_SEC * 1000;
+  if (ms < prep) { const count = TIMER_PREP_SEC - Math.floor(ms / 1000); return { phase: 'prep', count, text: count > 2 ? 'Připravit' : 'Pozor' }; }
+  const run = ms - prep;
+  if (run < sec * 1000) return { phase: 'run', count: Math.ceil((sec * 1000 - run) / 1000), text: run < 1000 ? 'Start!' : 'Běží čas' };
+  return { phase: 'done', count: 0, text: 'Hotovo!' };
+}
+export const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 export async function completeChallenge(p) {
   if (challengeDone(p)) return false;
   p.challengeDay = dayKey(Date.now()); p.xp = (p.xp || 0) + CHALLENGE_XP; p.challengeCount = (p.challengeCount || 0) + 1;

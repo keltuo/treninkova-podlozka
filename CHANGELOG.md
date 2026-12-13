@@ -15,6 +15,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 - Když prohlížeč zablokuje přehrání zvukového efektu, aplikace už zbytečně nehledá neexistující soubor MP3.
 
 ### Přidáno
+- Časovač u výzev dne na čas: po „Spustit časovač“ je 5 sekund na přípravu (Připravit, Pozor, Start!), pak běží celá doba výzvy s hlasovým odpočtem a zvukem na konci.
 - Trénink se sám pozastaví, když aplikace zmizí na pozadí (jiná aplikace, zamčený displej, jiná záložka). Hlas i hudba ztichnou a po návratu je ticho, dokud hráč nezvolí „Pokračovat“.
 
 ## 1.1.0 – 2026-12-13

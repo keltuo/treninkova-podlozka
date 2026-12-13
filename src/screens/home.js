@@ -2,11 +2,11 @@ import { h, btn, u, jerseyEl, icon } from '../ui/dom.js';
 import { getProfile, listHistory, profileLevel } from '../domain/profiles.js';
 import { buildWorkout, tempoFor } from '../domain/trainer.js';
 import { settings } from '../storage/index.js';
-import { sayGroup } from '../core/audio.js';
+import { say, sayGroup, sfx, stopVoice } from '../core/audio.js';
 import { getMat } from '../config/mats.js';
 import { applyTheme, getTeam, teamLogo } from '../ui/theme.js';
 import { nextXpReward } from '../domain/rewards.js';
-import { weekOf, WEEK_GOAL, challengeOf, challengeDone, completeChallenge, CHALLENGE_XP, launch } from '../domain/extras.js';
+import { weekOf, WEEK_GOAL, challengeOf, challengeDone, completeChallenge, CHALLENGE_XP, launch, challengeSeconds, challengeTimerAt, clock } from '../domain/extras.js';
 
 // Domů: hráč, hodnost a postup nahoře, jedno velké tlačítko „Trénink“, pod ním tři jednoduché dlaždice.
 export default function home({ profileId }, { go, back, onBack }) {
@@ -88,7 +88,8 @@ export default function home({ profileId }, { go, back, onBack }) {
       const eb = h('div', 'eyebrow', `Výzva dne · +${CHALLENGE_XP} XP`); eb.style.color = 'var(--c-sun)';
       const tt = h('div', 'title'); tt.textContent = challengeOf(); tt.style.cssText += `;font-size:${u(3.6)};max-width:${u(70)}`;
       const note = h('div', 'muted', 'Splň výzvu a potom to potvrď.'); note.style.fontSize = u(2);
-      const close = () => { box.remove(); others.forEach((n) => { n.inert = false; }); onBack(back); ch.focus(); };
+      let tick = null; // běžící časovač výzvy
+      const close = () => { clearInterval(tick); box.remove(); others.forEach((n) => { n.inert = false; }); onBack(back); ch.focus(); };
       const opened = Date.now();
       const yes = btn(`${icon('check')}Splnil jsem`, 'btn-primary', async () => {
         if (Date.now() - opened < 600) return; // druhé klepnutí hned po otevření není potvrzení
@@ -97,8 +98,43 @@ export default function home({ profileId }, { go, back, onBack }) {
       });
       const no = btn(`${icon('back')}Zpět`, 'btn', close);
       const acts = h('div', 'flex'); acts.style.gap = u(2); acts.append(yes, no);
-      box.append(eb, tt, note, acts); el.appendChild(box);
-      onBack(close); yes.focus();
+      box.append(eb, tt, note);
+
+      // Výzva na čas: odpočet s pěti sekundami na přípravu. Splnění hráč potvrzuje sám, časovač je jen pomůcka.
+      const sec = challengeSeconds(challengeOf());
+      let timerBtn = null;
+      if (sec) {
+        const face = h('div', '', clock(sec));
+        face.style.cssText = `font-weight:800;font-size:${u(9)};letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums;color:#fff`;
+        const phase = h('div', 'eyebrow', `${sec} sekund`); phase.style.fontSize = u(1.8);
+        const reset = () => { clearInterval(tick); tick = null; face.textContent = clock(sec); face.style.color = '#fff'; phase.textContent = `${sec} sekund`; timerBtn.innerHTML = `${icon('play')}Spustit časovač`; };
+        const startTimer = () => {
+          const t0 = performance.now(); let last = '';
+          timerBtn.innerHTML = `${icon('stop')}Zastavit`;
+          tick = setInterval(() => {
+            if (!box.isConnected) return clearInterval(tick); // obrazovku mezitím nahradila jiná
+            const s = challengeTimerAt(performance.now() - t0, sec);
+            const key = `${s.phase}${s.count}`;
+            if (key !== last) { // jednou za sekundu: číslo, nápis a zvuk, aby hráč mohl sledovat míč a ne displej
+              const first = last && !last.startsWith('run') && s.phase === 'run';
+              last = key;
+              face.textContent = s.phase === 'prep' ? String(s.count) : clock(s.count);
+              face.style.color = s.phase === 'prep' ? 'var(--c-sun)' : '#fff';
+              phase.textContent = s.text;
+              if (s.phase === 'prep' && s.count <= 3) say(`countdown_${s.count}`, { kind: 'urgent' });
+              else if (s.phase === 'prep') sfx('click');
+              if (first) sayGroup('go', { kind: 'urgent' });
+              if (s.phase === 'done') { clearInterval(tick); tick = null; sfx('success'); timerBtn.innerHTML = `${icon('play')}Znovu`; yes.focus(); }
+            }
+          }, 100);
+        };
+        timerBtn = btn('', 'btn', () => { if (tick) { stopVoice(); reset(); } else { reset(); startTimer(); } });
+        reset();
+        box.append(face, phase);
+        acts.prepend(timerBtn);
+      }
+      box.append(acts); el.appendChild(box);
+      onBack(close); (timerBtn || yes).focus();
     };
     ch.style.cssText += `;text-align:left;display:flex;flex-direction:column;gap:${u(0.5)};padding:${u(0.9)} ${u(1.4)};border-radius:var(--r-btn);width:${u(30)};min-width:0`;
     const paintCh = () => { const dn = challengeDone(p); ch.style.borderColor = dn ? 'var(--c-sun)' : ''; ch.innerHTML = `<div class="eyebrow" style="color:var(--c-sun)">Výzva dne · ${dn ? 'splněno' : `+${CHALLENGE_XP} XP`}</div><div style="font-weight:700;font-size:${u(1.45)};line-height:1.25">${challengeOf()}</div><div style="font-size:${u(1.3)};color:var(--c-mute)">${dn ? 'Skvělé, zítra bude nová výzva' : 'Klepni a potvrď, až ji splníš'}</div>`; };
