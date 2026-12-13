@@ -1,6 +1,7 @@
 // Odměny: medaile, poháry, štíty, koruny a další. Odemykají se za XP, tréninky, pravidelnost i dovednosti.
 // Úroveň (level, hodnost) s odměnami nesouvisí, tu nastavuje rodič.
 import { allDrills } from './trainer.js';
+import { patternFor } from '../config/mats.js';
 
 export const TIERS = {
   bronze: { name: 'Bronzová', a: '#F0AE78', b: '#A9632D' },
@@ -58,7 +59,7 @@ export const REWARDS = [
   R('weak-30', 'skill', 'Obě nohy jako jedna', 'boot', 'gold', 'weak', 30, '30 cviků na slabší nohu'),
   R('drl-10', 'skill', 'Zvědavec', 'shield', 'bronze', 'drills', 10, '10 různých cviků'),
   R('drl-20', 'skill', 'Objevitel', 'shield', 'silver', 'drills', 20, '20 různých cviků'),
-  R('drl-all', 'skill', 'Mistr cviků', 'crown', 'diamond', 'drills', 36, 'Všechny cviky'),
+  R('drl-all', 'skill', 'Mistr cviků', 'crown', 'diamond', 'drills', allDrills().length, 'Všechny cviky'), // práh se řídí podložkou, viz needOf
   // další za XP
   R('xp-20', 'xp', 'První krůček', 'medal', 'bronze', 'xp', 20, '20 XP'),
   R('xp-1600', 'xp', 'Stříbrný míč', 'ball', 'silver', 'xp', 1600, '1600 XP'),
@@ -120,8 +121,11 @@ const DRILLS = Object.fromEntries(allDrills().map((d) => [d.id, d]));
 const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const dayNum = (key) => { const y = Math.floor(key / 10000); const m = Math.floor((key % 10000) / 100) - 1; const d = key % 100; return Math.round(new Date(y, m, d).getTime() / 86400000); };
 
-/** Statistiky z historie tréninků (hand = silnější noha hráče, podle ní se počítá slabší). */
-export function statsOf(history, hand = 'right', p = {}) {
+/**
+ * Statistiky z historie tréninků (hand = silnější noha hráče, podle ní se počítá slabší).
+ * mat = zvolená podložka: podle ní se určí, kolik cviků jde vůbec zacvičit (některé podložky nemají všechny zóny).
+ */
+export function statsOf(history, hand = 'right', p = {}, mat = null) {
   const weakFoot = hand === 'left' ? 'right' : 'left';
   const keys = [...new Set(history.map((e) => dayKey(e.date)))].map(dayNum).sort((a, b) => a - b);
   let streak = keys.length ? 1 : 0; let run = 1;
@@ -137,6 +141,7 @@ export function statsOf(history, hand = 'right', p = {}) {
       if ((d.type || 'ball') === 'ball' && d.foot === weakFoot) weak++;
     }
   }
+  const avail = mat ? allDrills().filter((d) => patternFor(d, mat)) : allDrills(); // cviky, které jdou zacvičit na zvolené podložce
   return {
     trainings: history.length,
     stars3: history.filter((e) => e.stars === 3).length,
@@ -144,15 +149,19 @@ export function statsOf(history, hand = 'right', p = {}) {
     minutes: Math.round(history.reduce((a, e) => a + (e.durationSec || 0), 0) / 60),
     early: history.some((e) => new Date(e.date).getHours() < 9) ? 1 : 0,
     drills: seen.size, jump, step, l3, l4, weak,
+    drillsAll: avail.length, drillsOnMat: avail.filter((d) => seen.has(d.id)).length,
     matches: p.matches || 0, wins: p.matchWins || 0, records: Object.keys(p.records || {}).length,
     cards: Object.keys(p.cards || {}).length, challenges: p.challengeCount || 0, warmups: p.warmupCount || 0,
   };
 }
 
-const valueOf = (r, xp, st) => (r.unit === 'xp' ? xp : (st[r.unit] || 0));
-export const isUnlocked = (r, xp, st) => valueOf(r, xp, st) >= r.need;
+// „Všechny cviky“ (drl-all) se počítají jen z cviků zvolené podložky: cvik odcvičený na jiné podložce chybějící cvik nenahradí.
+const valueOf = (r, xp, st) => (r.unit === 'xp' ? xp : r.id === 'drl-all' && st.drillsOnMat != null ? st.drillsOnMat : (st[r.unit] || 0));
+/** Kolik je k odměně potřeba. „Všechny cviky“ = všechny, které jdou zacvičit na zvolené podložce. */
+const needOf = (r, st) => (r.id === 'drl-all' ? (st.drillsAll || r.need) : r.need);
+export const isUnlocked = (r, xp, st) => valueOf(r, xp, st) >= needOf(r, st);
 export const unlockedRewards = (xp, st) => REWARDS.filter((r) => isUnlocked(r, xp, st));
-export const rewardProgress = (r, xp, st) => ({ value: valueOf(r, xp, st), need: r.need });
+export const rewardProgress = (r, xp, st) => ({ value: valueOf(r, xp, st), need: needOf(r, st) });
 
 /** Nejbližší odměna za XP (pro lištu doma): jméno, kolik XP zbývá a postup mezi předchozí a touto. */
 export function nextXpReward(xp) {

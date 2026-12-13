@@ -3,6 +3,8 @@ import { getProfile, listHistory } from '../domain/profiles.js';
 import { REWARDS, CATEGORIES, UNIT_LABEL, statsOf, isUnlocked, rewardProgress, nextXpReward } from '../domain/rewards.js';
 import { rewardIcon } from '../ui/RewardIcon.js';
 import { applyTheme, getTeam } from '../ui/theme.js';
+import { settings } from '../storage/index.js';
+import { getMat } from '../config/mats.js';
 
 // Vitrína odměn po sekcích (za XP, tréninky, pravidelnost, dovednosti). Dlaždice jdou projet šipkami, obrazovka se posouvá.
 // Získané svítí, ostatní jsou ztlumené a ukazují, kolik chybí.
@@ -13,7 +15,7 @@ export default function rewards({ profileId }, { go, back }) {
     const p = await getProfile(profileId);
     if (!p) return go('profiles', {}, { replace: true });
     applyTheme(getTeam(p.team));
-    const st = statsOf(await listHistory(p.id), p.hand || 'right', p);
+    const st = statsOf(await listHistory(p.id), p.hand || 'right', p, getMat((await settings.load()).matId));
     let onlyOwn = false; try { onlyOwn = localStorage.getItem('rewardsOwnOnly') === '1'; } catch (e) { /* bez úložiště */ }
     const xp = p.xp || 0;
     const got = REWARDS.filter((r) => isUnlocked(r, xp, st)).length;

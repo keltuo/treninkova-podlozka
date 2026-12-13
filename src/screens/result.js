@@ -10,7 +10,7 @@ import { getProfile } from '../domain/profiles.js';
 
 // Výsledek tréninku: hvězdy, XP (počítá se nahoru), postup k další odměně a oslava nově získaných odměn.
 // Úroveň (level) se tady nemění, tu nastavuje rodič; hráč sbírá XP a odměny.
-export default function result({ profile, workout, done, aborted }, { go }) {
+export default function result({ profile, workout, done, aborted, mat }, { go }) {
   const el = h('section', 'screen');
   el.style.gap = u(1.1);
   el.style.overflow = 'hidden'; // konfety nesmí vytvářet posun
@@ -87,9 +87,9 @@ export default function result({ profile, workout, done, aborted }, { go }) {
   (async () => {
     const hist = await listHistory(profile.id);
     const hand = profile.hand || 'right';
-    const stBefore = statsOf(hist, hand, profile);
+    const stBefore = statsOf(hist, hand, profile, mat);
     const entry = { date: Date.now(), durationSec, xp, drills: workout.slice(0, done).map((d) => d.id), stars: st };
-    const stAfter = done > 0 ? statsOf([entry, ...hist], hand, profile) : stBefore; // nové statistiky včetně právě dokončeného tréninku
+    const stAfter = done > 0 ? statsOf([entry, ...hist], hand, profile, mat) : stBefore; // nové statistiky včetně právě dokončeného tréninku
     const fresh = REWARDS.filter((r) => !isUnlocked(r, xpBefore, stBefore) && isUnlocked(r, xpAfter, stAfter));
     const nxBefore = nextXpReward(xpBefore); const nxAfter = nextXpReward(xpAfter);
     const crossed = nxBefore && (!nxAfter || nxAfter.reward.id !== nxBefore.reward.id);

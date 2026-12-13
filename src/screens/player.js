@@ -245,7 +245,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
 
   function finish(aborted = false) {
     clearInterval(timer); stopMusic(); if (aborted) stopVoice(); // dohrávající věta se na konci tréninku nesmí useknout
-    go('result', { profile, workout, done, aborted }, { replace: true });
+    go('result', { profile, workout, done, aborted, mat: matCfg }, { replace: true });
   }
 
   function setPaused(p) {
