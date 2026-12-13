@@ -8,7 +8,7 @@ const SOURCES = [
   ['Texty u karet', 'Vlastní, ručně psané popisy hráčů a zajímavosti.'],
   ['Loga a názvy klubů a reprezentací', 'Jsou ochrannými známkami svých vlastníků a slouží jen k označení týmu. Aplikace není s kluby, hráči ani svazy nijak spojená ani jimi podporovaná. Zdroje: oficiální weby klubů a databáze TheSportsDB.'],
   ['Hlas Trenér', 'Syntetizovaný neuronový hlas (Microsoft Edge TTS). Věty jsou předgenerované a uložené v aplikaci.'],
-  ['Zvuky a hudba', 'Vlastní syntetizované zvuky (úvod, úspěch, odměna, konfety, klik).'],
+  ['Zvuky a hudba', 'Vlastní syntetizované zvuky (úvod, úspěch, odměna, konfety, klik) a hudební smyčka k tréninku.'],
   ['Písmo', 'Inter, licence SIL Open Font License 1.1.'],
   ['Ikony', 'Lucide (lucide.dev), licence ISC.'],
   ['Software', 'Vite, Tailwind CSS a Capacitor (licence MIT).'],

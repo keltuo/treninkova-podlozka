@@ -10,6 +10,7 @@ Aplikace Fotbal – Tréninková podložka je bezplatný nekomerční projekt, j
 | Loga klubů a reprezentací (`assets/img/teams`) | Oficiální weby klubů, TheSportsDB | ochranné známky svých vlastníků, použito jen k označení týmu; aplikace není se subjekty spojená. Při veřejném šíření zvážit jejich odstranění nebo nahrazení neutrálními znaky. |
 | Hlas Trenér (`assets/audio/voice`) | Microsoft Edge TTS (neuronový hlas cs-CZ-Antonin) | předgenerované věty; před veřejným šířením ověřit podmínky služby |
 | Zvuky (`assets/audio/sfx`) | Vlastní syntéza (`scripts/make-sounds.mjs`) | – |
+| Hudba (`assets/audio/music`) | Vlastní syntéza (`scripts/make-music.mjs`) | – |
 | Písmo Inter | @fontsource/inter | SIL Open Font License 1.1 |
 | Ikony (rezervní sada) | Lucide (lucide.dev) | ISC |
 | Grafika (úvodní míč, pozadí, ikony, odměny, úrovně, avatary, rámečky karet, efekty) | vytvořeno pomocí Gemini a upraveno skriptem `scripts/build-art.mjs` | vlastní dílo autora aplikace |

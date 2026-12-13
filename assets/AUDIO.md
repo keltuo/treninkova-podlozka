@@ -23,4 +23,4 @@ Chybí-li soubor, mluví TTS zařízení.
 
 ## Efekty a hudba
 `assets/audio/sfx/<klíč>.mp3`: `click`, `focus`, `tick`, `success`, `levelup`, `confetti`.
-`assets/audio/music/bg_main.mp3` (smyčka, klidná).
+`assets/audio/music/bg_main.wav` (klidná smyčka 24 s, syntetizuje ji `node scripts/make-music.mjs`).

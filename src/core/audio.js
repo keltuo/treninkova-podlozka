@@ -195,7 +195,7 @@ export function sfx(key) { playSimple('sfx', key, 'wav').catch(() => playSimple(
 
 export function playMusic(key = 'bg_main') {
   stopMusic();
-  music = new Audio(`${BASE}music/${key}.mp3`);
+  music = new Audio(`${BASE}music/${key}.wav`); // syntetizovaná smyčka (scripts/make-music.mjs)
   music.loop = true; music.volume = vol.music;
   music.play().catch(() => { music = null; });
 }
