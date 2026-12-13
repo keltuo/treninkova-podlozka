@@ -3,7 +3,7 @@ import { setAwake } from './wake.js';
 
 const screens = {};
 const stack = [];
-const awake = new Set(); // obrazovky, na kterých nesmí zhasnout displej (trénink, rozcvička, zápas)
+const awake = new Set(); // obrazovky, na kterých nesmí zhasnout displej (trénink, rozcvička); zápas si to řídí sám
 export const register = (name, fn, opts = {}) => { screens[name] = fn; if (opts.awake) awake.add(name); };
 
 export function go(name, params = {}, { replace = false } = {}) {

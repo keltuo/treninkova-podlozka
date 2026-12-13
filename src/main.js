@@ -40,7 +40,7 @@ register('rewards', rewards);
 register('intro', intro);
 register('newPlayer', newPlayer);
 register('cards', cards);
-register('match', match, { awake: true });
+register('match', match); // displej si drží sám jen během hry (ne v nabídce a na výsledku)
 register('warmup', warmup, { awake: true });
 register('myWorkouts', myWorkouts);
 register('about', about);

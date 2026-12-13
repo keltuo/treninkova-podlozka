@@ -6,6 +6,7 @@ import { allDrills, beatMs, tempoFor, drillType } from '../domain/trainer.js';
 import { saveRecord, openPack } from '../domain/extras.js';
 import { getMat, patternFor } from '../config/mats.js';
 import { settings } from '../storage/index.js';
+import { setAwake } from '../core/wake.js';
 import { drillDiagram } from '../ui/DrillDiagram.js';
 import { showCardReveal } from '../ui/CardReveal.js';
 import { applyTheme, getTeam } from '../ui/theme.js';
@@ -38,6 +39,7 @@ export default function match({ profileId }, { go, back, onBack }) {
 
     // ---------- nastavení ----------
     const setup = () => {
+      setAwake(false); // v nabídce může displej zhasnout
       reset(1.6);
       el.append(h('div', 'eyebrow', 'Zápas'), h('div', 'title', 'Co si <span class="accent">zahrajeme</span>?'));
       const modeRow = h('div', 'flex'); modeRow.style.gap = u(1.6);
@@ -164,6 +166,7 @@ export default function match({ profileId }, { go, back, onBack }) {
 
     // ---------- celý zápas ----------
     const run = async () => {
+      setAwake(true); // během hry displej nezhasne; uvolní se na výsledku, v nabídce a při odchodu (router)
       const players = [me, ...(friend ? [await getProfile(friend.id)] : [])];
       const results = players.map((p) => ({ p, points: 0, rounds: 0, count: 0, record: false }));
       const level = Math.max(...players.map((p) => profileLevel(p).level));
@@ -191,6 +194,7 @@ export default function match({ profileId }, { go, back, onBack }) {
 
     // ---------- výsledek ----------
     const finish = async (results, drill) => {
+      setAwake(false);
       for (const r of results) {
         r.score = (mode === 'timed' ? 0 : r.points) + (mode === 'rounds' ? 0 : r.count);
         r.xp = Math.min(60, 8 + r.score);

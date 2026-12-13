@@ -5,15 +5,18 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 const native = Capacitor.isNativePlatform() ? registerPlugin('KeepAwake') : null;
 let wanted = false;
 let lock = null;
+let asking = false; // žádost o zámek je na cestě; další se neposílá, jinak by jeden ze dvou zámků nikdo neuvolnil
 
 async function acquire() {
-  if (!wanted || lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
-  try {
-    const l = await navigator.wakeLock.request('screen');
-    if (!wanted) { l.release().catch(() => {}); return; } // mezitím se odešlo z tréninku
-    lock = l;
-    l.addEventListener('release', () => { if (lock === l) lock = null; });
-  } catch (e) { /* prohlížeč zámek nepovolil (úsporný režim apod.) */ }
+  if (!wanted || lock || asking || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  asking = true;
+  let l = null;
+  try { l = await navigator.wakeLock.request('screen'); } catch (e) { /* prohlížeč zámek nepovolil (úsporný režim apod.) */ }
+  asking = false;
+  if (!l) return;
+  if (!wanted || lock) { l.release().catch(() => {}); return; } // mezitím se odešlo z tréninku
+  lock = l;
+  l.addEventListener('release', () => { if (lock === l) lock = null; });
 }
 
 /** Zapne nebo vypne držení rozsvícené obrazovky. */
