@@ -28,3 +28,23 @@ describe('nápověda Jak to funguje', () => {
     expect(fs.readFileSync('src/screens/profiles.js', 'utf8')).toContain("go('help')");
   });
 });
+
+describe('Obrázkový průvodce', () => {
+  it('každé téma má návod, vlastní název a lokální snímek WebP', () => {
+    const sections = helpSections();
+    expect(new Set(sections.map(([label]) => label)).size).toBe(sections.length);
+    for (const [, steps, file, symbol, heading] of sections) {
+      expect(steps).toHaveLength(3);
+      expect(heading).toBeTruthy();
+      expect(symbol).toBeTruthy();
+      const image = fs.readFileSync(`assets/img/art/guide/${file}.webp`);
+      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
+    }
+  });
+
+  it('vysvětluje cestu do historie a anonymní export reportu', () => {
+    const topics = new Map(helpSections());
+    expect(topics.get('Můj pokrok').join(' ')).toContain('Tento týden');
+    expect(topics.get('Report trenérovi').join(' ')).toContain('Bez jména');
+  });
+});

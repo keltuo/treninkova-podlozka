@@ -33,6 +33,15 @@ Odkaz vytvoří hotového ukázkového hráče **Jakuba** (číslo 24, česká r
 - Pokud už v prohlížeči nějaké hráče máte, demo je nepřepíše.
 - Zvuk se spustí po prvním klepnutí na stránku.
 
+## Obrázkový průvodce
+
+Na obrazovce **Kdo dnes trénuje?** otevřete **Jak to funguje?**. Vyberte téma ze seznamu nebo projděte návod tlačítkem **Další**. Snímek zvětšíte klepnutím nebo tlačítkem **OK** na ovladači. Tlačítkem **Zpět** se vrátíte ke krokům.
+
+![Nápověda s ukázkou měsíčního kalendáře a postupem, jak otevřít detail dne](docs/screenshots/help.webp)
+
+- **Historii hráče** otevřete přes kartu **Tento týden**. V přehledu **Můj pokrok** můžete listovat měsíci a vybrat den s tréninkem.
+- **Týdenní report** najdete v nabídce **Rodiče → Data a zabezpečení → Týdenní report pro trenéra**. Před sdílením můžete skrýt jméno hráče.
+
 ## Co aplikace umí
 
 | | |
