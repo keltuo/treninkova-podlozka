@@ -5,7 +5,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 ## Nevydáno
 
 ### Přidáno
-- Trénink se sám pozastaví, když aplikace zmizí na pozadí (jiná aplikace, zamčený displej, jiná záložka). Hlas i hudba ztichnou a po návratu se čeká na „Pokračovat“.
+- Trénink se sám pozastaví, když aplikace zmizí na pozadí (jiná aplikace, zamčený displej, jiná záložka). Hlas i hudba ztichnou a po návratu je ticho, dokud hráč nezvolí „Pokračovat“.
 - Castování tréninku na televizi přes Google Cast: tablet (Chrome) je ovladač, televize s Chromecastem nebo Google TV zobrazuje podložku a mluví. Postup se ukládá jen na tabletu. Je vypnuté, dokud se do `src/config/cast.json` nedoplní ID aplikace z Google Cast konzole; návod je v `docs/CAST.md`. Z nainstalované Android aplikace zatím castovat nejde.
 
 ## 1.1.0 – 2026-12-13

@@ -258,7 +258,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
   function setPaused(p, quiet = false) {
     paused = p;
     if (overlay) { overlay.remove(); overlay = null; }
-    if (!p) { last = performance.now(); onBack(togglePauseMenu); sayGroup('resume'); report(); return; }
+    if (!p) { last = performance.now(); onBack(togglePauseMenu); resumeMusic(); sayGroup('resume'); report(); return; } // hudba mohla ztichnout odchodem na pozadí
     if (!quiet) sayGroup('pause', { kind: 'urgent' });
     overlay = h('div', 'absolute inset-0 flex flex-col items-center justify-center gap-8');
     overlay.style.cssText += ';background:rgba(0,0,0,.82);z-index:10;backdrop-filter:blur(10px)';
@@ -278,11 +278,11 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
   function togglePauseMenu() { setPaused(true); }
 
   // Aplikace zmizela na pozadí (jiná aplikace, zamčený displej, jiná záložka): trénink se sám pozastaví a ztichne,
-  // aby neběžel naprázdno. Po návratu čeká na „Pokračovat“. Televize při castování na pozadí neodchází.
+  // aby neběžel naprázdno. Po návratu čeká na „Pokračovat“ a do té doby zůstává ticho (hudbu pustí až setPaused(false)).
+  // Televize při castování na pozadí neodchází.
   function onHide() {
     if (!el.isConnected) return document.removeEventListener('visibilitychange', onHide); // obrazovku mezitím nahradila jiná
     if (document.hidden) { if (!paused) setPaused(true, true); stopVoice(); pauseMusic(); }
-    else resumeMusic();
   }
   if (!cast) document.addEventListener('visibilitychange', onHide);
 
