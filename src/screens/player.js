@@ -5,12 +5,10 @@ import { REST_SEC, beatMs, TYPE_NAMES, drillType, weakFootOf, tempoLabel } from 
 import { patternFor, directionKey, zonePoint } from '../config/mats.js';
 
 // Přehrávač tréninku: ukázka → 3-2-1-hraj → zóny v tempu → pauza → další cvik. OK = pauza, Back = nabídka ukončení.
-// Při castování běží na televizi (parametr cast): neovládá se na místě, ale z tabletu, a výsledek neukládá, jen ho ohlásí.
 // HUD: nahoře dres hráče + název cviku + segmentový postup tréninku + časovač; uprostřed podložka; dole fáze a nápověda.
 const PREVIEW_SEC = 6;
 
-export default function player({ profile, workout, mat: matCfg, tempoMul = 1, cast = null }, { go, onBack }) {
-  const HINT = cast ? 'Ovládá se z tabletu' : 'OK = pauza · Zpět = konec';
+export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, { go, onBack }) {
   const el = h('section', 'screen');
   // rozložení: záhlaví nahoře, podložka co největší uprostřed, lišta dole (i na televizi; boční sloupce se neosvědčily, textům chyběla šířka)
   const wide = false;
@@ -80,7 +78,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
   dot.style.cssText = `width:${u(1.3)};height:${u(1.3)};border-radius:50%;background:var(--c-sun);flex:none`;
   const pillText = h('span', '');
   pill.append(dot, pillText);
-  const hint = h('div', 'eyebrow'); hint.textContent = HINT;
+  const hint = h('div', 'eyebrow'); hint.textContent = 'OK = pauza · Zpět = konec';
   foot.append(pill, hint);
 
   if (wide) {
@@ -171,7 +169,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
 
   function enter(p, again = false) {
     phase = p; slow = p === 'preview' && again;
-    hint.textContent = p === 'preview' && !cast ? 'OK = pauza · ↑ = ukázat pomalu · Zpět = konec' : HINT; t = 0; beat = -1; cdLast = 4; curPass = 0; wf = null; mat.reset();
+    hint.textContent = p === 'preview' ? 'OK = pauza · ↑ = ukázat pomalu · Zpět = konec' : 'OK = pauza · Zpět = konec'; t = 0; beat = -1; cdLast = 4; curPass = 0; wf = null; mat.reset();
     const d = drill();
     if (p === 'preview') {
       said = { almost: false, praise: 0, next: false };
@@ -194,10 +192,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
       const nx = workout[idx + 1];
       setPill(nx ? `Odpočinek · další: ${nx.name}` : 'Hotovo!', false);
     }
-    report();
   }
-  // castování: tablet se dozví, kde trénink právě je
-  function report() { if (cast) cast.onState({ idx, total: workout.length, name: drill().name, phase, paused, done }); }
 
   function step(dt) {
     t += dt;
@@ -251,22 +246,17 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
   function finish(aborted = false) {
     document.removeEventListener('visibilitychange', onHide);
     clearInterval(timer); stopMusic(); if (aborted) stopVoice(); // dohrávající věta se na konci tréninku nesmí useknout
-    if (cast) return cast.onFinish({ done, aborted }); // výsledek počítá a ukládá tablet
     go('result', { profile, workout, done, aborted, mat: matCfg }, { replace: true });
   }
 
   function setPaused(p, quiet = false) {
     paused = p;
     if (overlay) { overlay.remove(); overlay = null; }
-    if (!p) { last = performance.now(); onBack(togglePauseMenu); resumeMusic(); sayGroup('resume'); report(); return; } // hudba mohla ztichnout odchodem na pozadí
+    if (!p) { last = performance.now(); onBack(togglePauseMenu); resumeMusic(); sayGroup('resume'); return; } // hudba mohla ztichnout odchodem na pozadí
     if (!quiet) sayGroup('pause', { kind: 'urgent' });
     overlay = h('div', 'absolute inset-0 flex flex-col items-center justify-center gap-8');
     overlay.style.cssText += ';background:rgba(0,0,0,.82);z-index:10;backdrop-filter:blur(10px)';
     const tt = h('div', 'title', 'Pauza');
-    if (cast) { // na televizi není čím klepnout: pokračuje se z tabletu
-      const note = h('div', 'muted', 'Pokračuj na tabletu'); note.style.fontSize = u(2.4);
-      overlay.append(tt, note); el.appendChild(overlay); report(); return;
-    }
     const row = h('div', 'flex gap-8');
     const go1 = btn(`${icon('play')}Pokračovat`, 'btn-primary', () => setPaused(false), { auto: true });
     const stop = btn(`${icon('stop')}Ukončit`, 'btn', () => finish(true));
@@ -279,38 +269,27 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
 
   // Aplikace zmizela na pozadí (jiná aplikace, zamčený displej, jiná záložka): trénink se sám pozastaví a ztichne,
   // aby neběžel naprázdno. Po návratu čeká na „Pokračovat“ a do té doby zůstává ticho (hudbu pustí až setPaused(false)).
-  // Televize při castování na pozadí neodchází.
   function onHide() {
     if (!el.isConnected) return document.removeEventListener('visibilitychange', onHide); // obrazovku mezitím nahradila jiná
     if (document.hidden) { if (!paused) setPaused(true, true); stopVoice(); pauseMusic(); }
   }
-  if (!cast) document.addEventListener('visibilitychange', onHide);
+  document.addEventListener('visibilitychange', onHide);
 
   // OK (Enter) mimo tlačítka = pauza; ovladač nemá žádný fokusovaný prvek, ale tělo reaguje
   el.tabIndex = 0;
-  if (!cast) {
-    el.addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && !paused) { e.preventDefault(); setPaused(true); }
-      else if (e.key === 'ArrowUp' && !paused && phase === 'preview') { e.preventDefault(); enter('preview', true); }
-    });
-    hint.style.cursor = 'pointer';
-    hint.addEventListener('click', (e) => { if (phase === 'preview' && !paused) { e.stopPropagation(); enter('preview', true); } });
-    el.addEventListener('click', () => { if (!paused) setPaused(true); });
-    onBack(togglePauseMenu);
-  } else onBack(() => {}); // televize se ovládá jen z tabletu
+  el.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !paused) { e.preventDefault(); setPaused(true); }
+    else if (e.key === 'ArrowUp' && !paused && phase === 'preview') { e.preventDefault(); enter('preview', true); }
+  });
+  hint.style.cursor = 'pointer';
+  hint.addEventListener('click', (e) => { if (phase === 'preview' && !paused) { e.stopPropagation(); enter('preview', true); } });
+  el.addEventListener('click', () => { if (!paused) setPaused(true); });
+
+  onBack(togglePauseMenu);
   const timer = setInterval(() => {
     const now = performance.now(); const dt = now - last; last = now;
     if (!paused) step(Math.min(dt, 250));
   }, 80);
-  if (cast) {
-    cast.bind({
-      pause: () => { if (!paused) setPaused(true); },
-      resume: () => { if (paused) setPaused(false); },
-      slow: () => { if (!paused && phase === 'preview') enter('preview', true); },
-      stop: () => finish(true),
-      dispose: () => { clearInterval(timer); stopMusic(); stopVoice(); }, // nahrazení jiným tréninkem, bez hlášení výsledku
-    });
-  }
   playMusic('bg_main');
   enter('preview');
   setTimeout(() => el.focus(), 0);

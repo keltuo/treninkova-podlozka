@@ -120,7 +120,3 @@ input::placeholder { color: var(--c-mute); }
   #rotate strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
   #rotate span { color: rgba(255, 255, 255, .7); max-width: 280px; }
 }
-
-/* Televize při castování: žádný kurzor a žádná výzva k otočení */
-html.cast, html.cast * { cursor: none !important; }
-html.cast #rotate { display: none !important; }

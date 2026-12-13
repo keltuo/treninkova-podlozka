@@ -1,7 +1,6 @@
 import { h, btn, u, icon, jerseyEl } from '../ui/dom.js';
 import { say, sfx, stopVoice } from '../core/audio.js';
 import { WARMUP, markWarmup } from '../domain/extras.js';
-import { trainingScreen } from '../cast/sender.js';
 
 // Rozcvička: nejdřív volba (rozcvičit se / rovnou trénovat), pak 5 krátkých kroků po 20 s; nabízí se jen při prvním tréninku dne.
 export default function warmup({ profile, next }, { go, back, onBack }) {
@@ -42,7 +41,7 @@ export default function warmup({ profile, next }, { go, back, onBack }) {
   async function end(done = true) {
     if (finished) return; finished = true; clearInterval(timer); stopVoice();
     await markWarmup(profile, done && i > 0);
-    go(trainingScreen(), next, { replace: true }); // při castování běží trénink na televizi, rozcvička zůstává na tabletu
+    go('player', next, { replace: true });
   }
   function start() {
     stopVoice(); ask.style.display = 'none'; run.style.display = ''; skip.focus();
