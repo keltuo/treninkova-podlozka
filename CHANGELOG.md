@@ -4,6 +4,8 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+## 1.3.0 – 2026-12-13
+
 ### Opraveno
 - Týdenní report: po změně hráče, týdne nebo jména zmizí potvrzení o uložení předchozího obrázku a tlačítko pro stažení je vidět i na nízké obrazovce.
 - Odkaz s `?shot=…` (vývojová pomůcka na snímky obrazovek) už v sestavené aplikaci nic nedělá. Dřív smazal všechny hráče, historii i nastavení v prohlížeči, kde se otevřel.
