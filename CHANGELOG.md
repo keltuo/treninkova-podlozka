@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Přidáno
+- Nápověda „Jak to funguje?“ na výběru hráče: co je potřeba, jak probíhá trénink, co aplikace umí a jak ji nainstalovat do televize, včetně tlačítka ke stažení APK.
+
 ## 1.3.0 – 2026-12-13
 
 ### Opraveno

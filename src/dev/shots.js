@@ -30,6 +30,7 @@ export async function run(name) {
     match: () => go('match', { profileId: p.id }),
     parent: () => go('parent', {}),
     report: () => go('report', {}),
+    help: () => go('help', {}),
     profiles: () => go('profiles', {}),
     intro: () => go('intro', {}),
     drills: () => go('drills', { profileId: p.id }),

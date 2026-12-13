@@ -39,7 +39,12 @@ export default function profiles(_p, { go }) {
     row.append(add, guest);
     const parent = btn(`${icon('lock')}Rodiče`, 'btn', () => go('pin', { next: 'parent' }));
     parent.style.minHeight = u(5.6); parent.style.fontSize = u(1.9); parent.style.opacity = 0.85;
-    el.append(parent);
+    // nápověda pro nové rodiče: co je potřeba, jak trénink probíhá a jak aplikaci dostat do televize
+    const how = btn(`${icon('info')}Jak to funguje?`, 'btn', () => go('help'));
+    how.style.minHeight = u(5.6); how.style.fontSize = u(1.9); how.style.opacity = 0.85;
+    const foot = h('div', 'flex flex-wrap justify-center'); foot.style.gap = u(1.6);
+    foot.append(how, parent);
+    el.append(foot);
     (el.querySelector('[data-autofocus]') || add).focus();
   })();
   return el;
