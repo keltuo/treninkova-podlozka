@@ -21,6 +21,7 @@ import match from './screens/match.js';
 import warmup from './screens/warmup.js';
 import myWorkouts from './screens/myWorkouts.js';
 import about from './screens/about.js';
+import report from './screens/report.js';
 
 // pozadí celé aplikace: tmavé hřiště z linek (obrázek se hledá relativně k index.html)
 document.body.style.background = "#000 url('img/art/bg_menu.webp') center / cover no-repeat";
@@ -45,6 +46,7 @@ register('match', match); // displej si drží sám jen během hry (ne v nabídc
 register('warmup', warmup, { awake: true });
 register('myWorkouts', myWorkouts);
 register('about', about);
+register('report', report);
 
 initFocus();
 initPwa();

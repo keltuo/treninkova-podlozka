@@ -94,7 +94,7 @@ export default function result({ profile, workout, done, aborted, mat }, { go })
     const nxBefore = nextXpReward(xpBefore); const nxAfter = nextXpReward(xpAfter);
     const crossed = nxBefore && (!nxAfter || nxAfter.reward.id !== nxBefore.reward.id);
 
-    if (done > 0) await addHistory(profile.id, { durationSec, xp, drills: workout.slice(0, done).map((d) => d.id), stars: st });
+    if (done > 0) await addHistory(profile.id, { durationSec, xp, drills: workout.slice(0, done).map((d) => d.id), stars: st, aborted: !!aborted }); // aborted: týdenní report pozná předčasně ukončený trénink
 
     // postup k další odměně: při překročení se lišta doplní a pokračuje na další odměnu
     setTimeout(() => {

@@ -1,4 +1,4 @@
-// Pomůcka pro snímky obrazovek do README: http://localhost:5173/?shot=home (home | intro | drills | faces | result | cards | cardopen | rewards | player | match | parent | mats | profiles).
+// Pomůcka pro snímky obrazovek do README: http://localhost:5173/?shot=home (home | intro | drills | faces | result | cards | cardopen | rewards | player | match | parent | report | mats | profiles).
 // Vytvoří ukázkového hráče s trochou postupu a otevře zadanou obrazovku. Mění jen data prohlížeče, ve kterém se spustí.
 import { go } from '../core/router.js';
 import { storage } from '../storage/index.js';
@@ -28,6 +28,7 @@ export async function run(name) {
     rewards: () => go('rewards', { profileId: p.id }),
     match: () => go('match', { profileId: p.id }),
     parent: () => go('parent', {}),
+    report: () => go('report', {}),
     profiles: () => go('profiles', {}),
     intro: () => go('intro', {}),
     drills: () => go('drills', { profileId: p.id }),

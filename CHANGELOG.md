@@ -5,6 +5,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 ## Nevydáno
 
 ### Přidáno
+- Týdenní report pro trenéra (Rodiče → Data a zabezpečení): obrázek se součty jednoho hráče za týden, který rodič sám pošle nebo uloží. Aplikace nic neodesílá.
 - Hudbu jde vypnout a zapnout přímo v pauze tréninku. Volba se uloží i pro příští tréninky.
 
 ### Změněno

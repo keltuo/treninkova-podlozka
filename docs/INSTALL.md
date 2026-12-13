@@ -86,3 +86,12 @@ Postup hráčů je uložený jen v zařízení. V **Rodiče → Data a zabezpeč
 | Chci začít znovu | Rodiče → Data a zabezpečení → Smazat všechna data. |
 
 Další informace o sestavení vlastní verze najdete v [README](../README.md) a v [ANDROID.md](ANDROID.md).
+
+## Týdenní report pro trenéra
+
+V **Rodiče → Data a zabezpečení → Týdenní report pro trenéra** vyberete hráče a týden (pondělí až neděle) a aplikace připraví obrázek: aktivní dny, počet tréninků, čas cviků, počet cviků, nejčastější cviky a srovnání s předchozím týdnem. V Android aplikaci ho pošlete přes systémové sdílení, na webu se stáhne.
+
+- Aplikace sama nic neodesílá. Obrázek posíláte vy, komu chcete.
+- Na obrázku jsou jen součty vybraného hráče. Jméno jde vypnout; fotky, data jiných dětí ani nic dalšího tam není.
+- Čas je součet délek cviků dokončených v aplikaci, ne měřený pohyb. Výzvy dne se nezapočítávají.
+- Předčasně ukončené tréninky report rozliší jen u tréninků odcvičených po aktualizaci na verzi s reportem.

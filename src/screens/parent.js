@@ -107,13 +107,13 @@ export function setPinScreen({ next = 'parent', from = 'settings' }, { go }) {
 }
 
 // ---- pomocné prvky nastavení: panely v mřížce, řádek = popisek + ovládání ----
-const panel = (title) => {
+export const panel = (title) => {
   const p = h('div', '');
   p.style.cssText = `border:1px solid var(--line);border-radius:var(--r-card);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));padding:${u(2)} ${u(2.4)};display:flex;flex-direction:column;gap:${u(1.4)};min-width:0`;
   p.append(h('div', 'eyebrow', title));
   return p;
 };
-const row = (label, control) => {
+export const row = (label, control) => {
   // popisek nad ovládáním na celou šířku panelu (přepínače s víc volbami se nemačkají)
   const r = h("div", "");
   r.style.cssText = `display:flex;flex-direction:column;gap:${u(0.6)}`;
@@ -123,7 +123,7 @@ const row = (label, control) => {
   return r;
 };
 /** Přepínač (segmentová volba): všechny volby stejně široké v jedné řadě, aktivní zvýrazněná. */
-const seg = (opts, cur, onSet, cols = opts.length) => {
+export const seg = (opts, cur, onSet, cols = opts.length) => {
   const box = h('div', '');
   box.style.cssText = `display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${u(0.5)};padding:${u(0.5)};border-radius:var(--r-btn);background:rgba(255,255,255,.05);border:1px solid var(--line)`;
   const bs = [];
@@ -314,6 +314,9 @@ export default function parent(_p, { go }) {
     wipe.style.cssText += `;min-height:${u(5)};font-size:${u(1.8)};border-radius:var(--r-sm);align-self:flex-start`;
     const hintD = h('div', 'muted', 'Smaže hráče, historii i nastavení. Nejde vrátit zpět.'); hintD.style.fontSize = u(1.5);
     pData.append(wipe, hintD);
+    const rep = btn(`${icon('list')}Týdenní report pro trenéra`, 'btn', () => go('report'));
+    rep.style.cssText += `;min-height:${u(5)};font-size:${u(1.8)};border-radius:var(--r-sm);align-self:flex-start`;
+    pData.append(rep);
     const about = btn(`${icon('check')}O aplikaci a licence`, 'btn', () => go('about'));
     about.style.cssText += `;min-height:${u(5)};font-size:${u(1.8)};border-radius:var(--r-sm);align-self:flex-start`;
     pData.append(about);
