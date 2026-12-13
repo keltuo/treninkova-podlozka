@@ -27,7 +27,8 @@ jobs:
       - run: npm test
       - run: npm run cap:sync
       # Stálý podpisový klíč (Settings → Secrets and variables → Actions), návod v docs/ANDROID.md.
-      # Bez něj se APK podepíše náhodným klíčem a nepůjde nainstalovat přes starší verzi.
+      # S klíčem se staví ostrá varianta (release). Bez něj jen ladicí (debug) podepsaná náhodným klíčem,
+      # protože nepodepsané ostré APK by nešlo nainstalovat; takové APK pak nejde nainstalovat přes starší verzi.
       - name: Podpisový klíč
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -35,8 +36,10 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > android/release.keystore
             echo "ANDROID_KEYSTORE_FILE=release.keystore" >> "$GITHUB_ENV"
+            echo "APK_VARIANT=release" >> "$GITHUB_ENV"
           else
-            echo "::warning::Chybí secret ANDROID_KEYSTORE_BASE64, APK bude podepsané náhodným ladicím klíčem."
+            echo "APK_VARIANT=debug" >> "$GITHUB_ENV"
+            echo "::warning::Chybí secret ANDROID_KEYSTORE_BASE64: staví se ladicí APK podepsané náhodným klíčem."
           fi
       - name: Sestavení APK
         working-directory: android
@@ -46,9 +49,9 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ "$APK_VARIANT" = "release" ]; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
       - name: Přejmenování
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk treninkova-podlozka.apk
+        run: cp "android/app/build/outputs/apk/$APK_VARIANT/app-$APK_VARIANT.apk" treninkova-podlozka.apk
       - name: Vydání s APK
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2

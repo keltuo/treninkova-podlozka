@@ -35,6 +35,8 @@ keyAlias=podlozka
 keyPassword=…
 ```
 
+S klíčem jde na vlastním počítači sestavit i ostrá varianta: `cd android && ./gradlew assembleRelease`, APK je pak v `android/app/build/outputs/apk/release/app-release.apk`. Bez klíče by vzniklo nepodepsané APK, které nejde nainstalovat.
+
 **Sestavení na GitHubu:** v repozitáři v Settings → Secrets and variables → Actions přidejte čtyři tajné hodnoty:
 
 | Název | Hodnota |
@@ -43,6 +45,8 @@ keyPassword=…
 | `ANDROID_KEYSTORE_PASSWORD` | heslo k souboru |
 | `ANDROID_KEY_ALIAS` | `podlozka` |
 | `ANDROID_KEY_PASSWORD` | heslo ke klíči (obvykle stejné) |
+
+S těmito hodnotami GitHub při vydání staví ostrou variantu (release). Bez nich jen ladicí (debug) podepsanou náhodným klíčem.
 
 Kdo má nainstalovanou verzi podepsanou jiným klíčem, musí ji jednou odinstalovat. Postup si předtím uloží v Rodiče → Data a zabezpečení → Zálohovat do souboru.
 

@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Vývoj
+- Vydání na GitHubu staví ostrou variantu APK (release), když je nastavený podpisový klíč; bez něj zůstává ladicí.
+
 ## 1.2.0 – 2026-12-13
 
 ### Změněno
