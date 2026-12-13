@@ -201,3 +201,6 @@ export function playMusic(key = 'bg_main') {
   music.play().catch(() => { music = null; });
 }
 export function stopMusic() { if (music) { music.pause(); music = null; } }
+/** Přeruší hudbu, když aplikace zmizí na pozadí, a po návratu ji pustí dál od stejného místa. */
+export const pauseMusic = () => { if (music) music.pause(); };
+export const resumeMusic = () => { if (music && music.paused) music.play().catch(() => {}); };

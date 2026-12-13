@@ -1,6 +1,6 @@
 import { createMatView } from '../ui/MatView.js';
 import { h, btn, u, icon, jerseyEl } from '../ui/dom.js';
-import { say, sayGroup, stopVoice, voiceBusy, sfx, playMusic, stopMusic } from '../core/audio.js';
+import { say, sayGroup, stopVoice, voiceBusy, sfx, playMusic, stopMusic, pauseMusic, resumeMusic } from '../core/audio.js';
 import { REST_SEC, beatMs, TYPE_NAMES, drillType, weakFootOf, tempoLabel } from '../domain/trainer.js';
 import { patternFor, directionKey, zonePoint } from '../config/mats.js';
 
@@ -249,16 +249,17 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
   }
 
   function finish(aborted = false) {
+    document.removeEventListener('visibilitychange', onHide);
     clearInterval(timer); stopMusic(); if (aborted) stopVoice(); // dohrávající věta se na konci tréninku nesmí useknout
     if (cast) return cast.onFinish({ done, aborted }); // výsledek počítá a ukládá tablet
     go('result', { profile, workout, done, aborted, mat: matCfg }, { replace: true });
   }
 
-  function setPaused(p) {
+  function setPaused(p, quiet = false) {
     paused = p;
     if (overlay) { overlay.remove(); overlay = null; }
     if (!p) { last = performance.now(); onBack(togglePauseMenu); sayGroup('resume'); report(); return; }
-    sayGroup('pause', { kind: 'urgent' });
+    if (!quiet) sayGroup('pause', { kind: 'urgent' });
     overlay = h('div', 'absolute inset-0 flex flex-col items-center justify-center gap-8');
     overlay.style.cssText += ';background:rgba(0,0,0,.82);z-index:10;backdrop-filter:blur(10px)';
     const tt = h('div', 'title', 'Pauza');
@@ -275,6 +276,15 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, ca
     onBack(() => setPaused(false));
   }
   function togglePauseMenu() { setPaused(true); }
+
+  // Aplikace zmizela na pozadí (jiná aplikace, zamčený displej, jiná záložka): trénink se sám pozastaví a ztichne,
+  // aby neběžel naprázdno. Po návratu čeká na „Pokračovat“. Televize při castování na pozadí neodchází.
+  function onHide() {
+    if (!el.isConnected) return document.removeEventListener('visibilitychange', onHide); // obrazovku mezitím nahradila jiná
+    if (document.hidden) { if (!paused) setPaused(true, true); stopVoice(); pauseMusic(); }
+    else resumeMusic();
+  }
+  if (!cast) document.addEventListener('visibilitychange', onHide);
 
   // OK (Enter) mimo tlačítka = pauza; ovladač nemá žádný fokusovaný prvek, ale tělo reaguje
   el.tabIndex = 0;
