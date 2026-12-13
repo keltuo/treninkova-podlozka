@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "cap:sync": "vite build && cap sync android",
     "android:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
-    "build:web": "vite build --config vite.config.web.js"
+    "build:web": "vite build --config vite.config.web.js",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.3",
@@ -20,7 +21,8 @@
     "pngjs": "^7.0.0",
     "postcss": "^8.5.32",
     "tailwindcss": "3.4",
-    "vite": "^5.4.21"
+    "vite": "^5.4.21",
+    "vitest": "^3.2.7"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.3",
