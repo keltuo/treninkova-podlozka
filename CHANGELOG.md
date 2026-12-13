@@ -4,6 +4,10 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+## 1.2.1 – 2026-12-13
+
+První vydání s ostrým APK podepsaným stálým klíčem. Přes starší verzi ho je potřeba nainstalovat po odinstalaci (data předtím zálohujte v Rodiče → Data a zabezpečení); další verze už půjdou instalovat přes sebe.
+
 ### Vývoj
 - Vydání na GitHubu staví ostrou variantu APK (release), když je nastavený podpisový klíč; bez něj zůstává ladicí.
 
