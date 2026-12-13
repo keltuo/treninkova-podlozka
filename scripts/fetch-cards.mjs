@@ -1,5 +1,7 @@
 // Stáhne fotky fotbalistů z Wikimedia Commons (volné licence) + autora a licenci pro rub karty.
-// Výstup: assets/img/cards/<id>.jpg a src/content/cards.json. Hráči bez volné fotky dostanou kartu s ilustrací.
+// Výstup: assets/img/cards/<id>.jpg a src/content/cards.json. Aplikace používá WebP: po tomto skriptu spusťte
+// `node scripts/compress-assets.mjs`, který fotky zmenší, převede a přepíše odkazy v cards.json.
+// Hráči bez volné fotky dostanou kartu s ilustrací.
 import fs from 'node:fs';
 import { MORE } from './more-cards.mjs';
 const UA = 'FotbalTreninkovaPodlozka/1.0 (private family app; football cards)';

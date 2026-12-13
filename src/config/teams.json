@@ -6,7 +6,7 @@
     "primary": "#1F7A3E",
     "secondary": "#FFFFFF",
     "kit": "plain",
-    "logo": "img/teams/vicemilice.png"
+    "logo": "img/teams/vicemilice.webp"
   },
   {
     "id": "obrany",
@@ -15,7 +15,7 @@
     "primary": "#2B7FD0",
     "secondary": "#E8A23B",
     "kit": "plain",
-    "logo": "img/teams/obrany.png"
+    "logo": "img/teams/obrany.webp"
   },
   {
     "id": "sparta",
@@ -23,7 +23,7 @@
     "country": "Česko",
     "primary": "#A6192E",
     "secondary": "#1C2B5A",
-    "logo": "img/teams/sparta.png",
+    "logo": "img/teams/sparta.webp",
     "kit": "plain"
   },
   {
@@ -32,7 +32,7 @@
     "country": "Česko",
     "primary": "#D4002A",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/slavia.png",
+    "logo": "img/teams/slavia.webp",
     "kit": "halves"
   },
   {
@@ -41,7 +41,7 @@
     "country": "Česko",
     "primary": "#C20016",
     "secondary": "#1F3C9E",
-    "logo": "img/teams/plzen.png",
+    "logo": "img/teams/plzen.webp",
     "kit": "stripes"
   },
   {
@@ -50,7 +50,7 @@
     "country": "Česko",
     "primary": "#0057B8",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/banik.png",
+    "logo": "img/teams/banik.webp",
     "kit": "plain"
   },
   {
@@ -59,7 +59,7 @@
     "country": "Česko",
     "primary": "#008A52",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/bohemians.png",
+    "logo": "img/teams/bohemians.webp",
     "kit": "plain"
   },
   {
@@ -68,7 +68,7 @@
     "country": "Česko",
     "primary": "#FFFFFF",
     "secondary": "#C8102E",
-    "logo": "img/teams/hradec.png",
+    "logo": "img/teams/hradec.webp",
     "kit": "plain"
   },
   {
@@ -77,7 +77,7 @@
     "country": "Česko",
     "primary": "#1E9B3A",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/jablonec.png",
+    "logo": "img/teams/jablonec.webp",
     "kit": "plain"
   },
   {
@@ -86,7 +86,7 @@
     "country": "Česko",
     "primary": "#FFD400",
     "secondary": "#1F4FA0",
-    "logo": "img/teams/boleslav.png",
+    "logo": "img/teams/boleslav.webp",
     "kit": "plain"
   },
   {
@@ -95,7 +95,7 @@
     "country": "Česko",
     "primary": "#005BA0",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/olomouc.png",
+    "logo": "img/teams/olomouc.webp",
     "kit": "plain"
   },
   {
@@ -104,7 +104,7 @@
     "country": "Česko",
     "primary": "#1D3F96",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/slovacko.png",
+    "logo": "img/teams/slovacko.webp",
     "kit": "plain"
   },
   {
@@ -113,7 +113,7 @@
     "country": "Česko",
     "primary": "#FFC106",
     "secondary": "#002EB9",
-    "logo": "img/teams/teplice.png",
+    "logo": "img/teams/teplice.webp",
     "kit": "plain"
   },
   {
@@ -122,7 +122,7 @@
     "country": "Česko",
     "primary": "#FFFFFF",
     "secondary": "#0057A8",
-    "logo": "img/teams/liberec.png",
+    "logo": "img/teams/liberec.webp",
     "kit": "plain"
   },
   {
@@ -131,7 +131,7 @@
     "country": "Česko",
     "primary": "#2A4DD0",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/artis.png",
+    "logo": "img/teams/artis.webp",
     "kit": "plain"
   },
   {
@@ -140,7 +140,7 @@
     "country": "Česko",
     "primary": "#D71920",
     "secondary": "#1F3C9E",
-    "logo": "img/teams/zbrojovkabrno.png",
+    "logo": "img/teams/zbrojovkabrno.webp",
     "kit": "plain"
   },
   {
@@ -149,7 +149,7 @@
     "country": "Česko",
     "primary": "#D71920",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/pardubice.png",
+    "logo": "img/teams/pardubice.webp",
     "kit": "stripes"
   },
   {
@@ -158,7 +158,7 @@
     "country": "Česko 2. liga",
     "primary": "#00923F",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/karvina.png",
+    "logo": "img/teams/karvina.webp",
     "kit": "plain"
   },
   {
@@ -167,7 +167,7 @@
     "country": "Česko",
     "primary": "#FFD400",
     "secondary": "#1C2B5A",
-    "logo": "img/teams/zlin.png",
+    "logo": "img/teams/zlin.webp",
     "kit": "plain"
   },
   {
@@ -176,7 +176,7 @@
     "country": "Česko 2. liga",
     "primary": "#B5121B",
     "secondary": "#FFD400",
-    "logo": "img/teams/duklapraha.png",
+    "logo": "img/teams/duklapraha.webp",
     "kit": "plain"
   },
   {
@@ -185,7 +185,7 @@
     "country": "Česko 2. liga",
     "primary": "#0E8744",
     "secondary": "#31985F",
-    "logo": "img/teams/pribram.png",
+    "logo": "img/teams/pribram.webp",
     "kit": "plain"
   },
   {
@@ -194,7 +194,7 @@
     "country": "Česko 2. liga",
     "primary": "#FFEE00",
     "secondary": "#004F9F",
-    "logo": "img/teams/opava.png",
+    "logo": "img/teams/opava.webp",
     "kit": "plain"
   },
   {
@@ -203,7 +203,7 @@
     "country": "Česko 2. liga",
     "primary": "#275991",
     "secondary": "#6289B1",
-    "logo": "img/teams/kladno.png",
+    "logo": "img/teams/kladno.webp",
     "kit": "plain"
   },
   {
@@ -212,7 +212,7 @@
     "country": "Česko 2. liga",
     "primary": "#0071B3",
     "secondary": "#308CC2",
-    "logo": "img/teams/prostejov.png",
+    "logo": "img/teams/prostejov.webp",
     "kit": "plain"
   },
   {
@@ -221,7 +221,7 @@
     "country": "Česko 2. liga",
     "primary": "#4D8E42",
     "secondary": "#EF3224",
-    "logo": "img/teams/viktoriazizkov.png",
+    "logo": "img/teams/viktoriazizkov.webp",
     "kit": "plain"
   },
   {
@@ -230,7 +230,7 @@
     "country": "Česko 2. liga",
     "primary": "#2D88C9",
     "secondary": "#0873C0",
-    "logo": "img/teams/vlasim.png",
+    "logo": "img/teams/vlasim.webp",
     "kit": "plain"
   },
   {
@@ -239,7 +239,7 @@
     "country": "Česko 2. liga",
     "primary": "#0E86D2",
     "secondary": "#0A91DA",
-    "logo": "img/teams/taborsko.png",
+    "logo": "img/teams/taborsko.webp",
     "kit": "plain"
   },
   {
@@ -248,7 +248,7 @@
     "country": "Česko 2. liga",
     "primary": "#BD0A23",
     "secondary": "#C4253C",
-    "logo": "img/teams/trinec.png",
+    "logo": "img/teams/trinec.webp",
     "kit": "plain"
   },
   {
@@ -257,7 +257,7 @@
     "country": "Česko 2. liga",
     "primary": "#005E9B",
     "secondary": "#5F96C0",
-    "logo": "img/teams/arsenalceskalipa.png",
+    "logo": "img/teams/arsenalceskalipa.webp",
     "kit": "plain"
   },
   {
@@ -266,7 +266,7 @@
     "country": "Česko 2. liga",
     "primary": "#E31E24",
     "secondary": "#DF0409",
-    "logo": "img/teams/hanackaslaviakromeriz.png",
+    "logo": "img/teams/hanackaslaviakromeriz.webp",
     "kit": "plain"
   },
   {
@@ -275,7 +275,7 @@
     "country": "Česko 2. liga",
     "primary": "#0057B8",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/banikb.png",
+    "logo": "img/teams/banikb.webp",
     "kit": "plain"
   },
   {
@@ -284,7 +284,7 @@
     "country": "Česko 2. liga",
     "primary": "#1D2F8F",
     "secondary": "#FFD400",
-    "logo": "img/teams/jihlava.png",
+    "logo": "img/teams/jihlava.webp",
     "kit": "plain"
   },
   {
@@ -293,7 +293,7 @@
     "country": "Česko 2. liga",
     "primary": "#22B4E9",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/usti.png",
+    "logo": "img/teams/usti.webp",
     "kit": "plain"
   },
   {
@@ -302,7 +302,7 @@
     "country": "Česko 2. liga",
     "primary": "#D4002A",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/slaviab.png",
+    "logo": "img/teams/slaviab.webp",
     "kit": "halves"
   },
   {
@@ -311,7 +311,7 @@
     "country": "Anglie",
     "primary": "#6CABDD",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/mancity.png",
+    "logo": "img/teams/mancity.webp",
     "kit": "plain"
   },
   {
@@ -320,7 +320,7 @@
     "country": "Anglie",
     "primary": "#DA291C",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/manutd.png",
+    "logo": "img/teams/manutd.webp",
     "kit": "plain"
   },
   {
@@ -329,7 +329,7 @@
     "country": "Anglie",
     "primary": "#C8102E",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/liverpool.png",
+    "logo": "img/teams/liverpool.webp",
     "kit": "plain"
   },
   {
@@ -338,7 +338,7 @@
     "country": "Anglie",
     "primary": "#EF0107",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/arsenal.png",
+    "logo": "img/teams/arsenal.webp",
     "kit": "raglan"
   },
   {
@@ -347,7 +347,7 @@
     "country": "Anglie",
     "primary": "#034694",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/chelsea.png",
+    "logo": "img/teams/chelsea.webp",
     "kit": "plain"
   },
   {
@@ -356,7 +356,7 @@
     "country": "Anglie",
     "primary": "#FFFFFF",
     "secondary": "#132257",
-    "logo": "img/teams/tottenham.png",
+    "logo": "img/teams/tottenham.webp",
     "kit": "plain"
   },
   {
@@ -365,7 +365,7 @@
     "country": "Španělsko",
     "primary": "#FFFFFF",
     "secondary": "#FEBE10",
-    "logo": "img/teams/realmadrid.png",
+    "logo": "img/teams/realmadrid.webp",
     "kit": "plain"
   },
   {
@@ -374,7 +374,7 @@
     "country": "Španělsko",
     "primary": "#A50044",
     "secondary": "#004D98",
-    "logo": "img/teams/barcelona.png",
+    "logo": "img/teams/barcelona.webp",
     "kit": "stripes"
   },
   {
@@ -383,7 +383,7 @@
     "country": "Španělsko",
     "primary": "#CB3524",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/atletico.png",
+    "logo": "img/teams/atletico.webp",
     "kit": "stripes"
   },
   {
@@ -392,7 +392,7 @@
     "country": "Německo",
     "primary": "#DC052D",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/bayern.png",
+    "logo": "img/teams/bayern.webp",
     "kit": "plain"
   },
   {
@@ -401,7 +401,7 @@
     "country": "Německo",
     "primary": "#FDE100",
     "secondary": "#111111",
-    "logo": "img/teams/dortmund.png",
+    "logo": "img/teams/dortmund.webp",
     "kit": "plain"
   },
   {
@@ -410,7 +410,7 @@
     "country": "Německo",
     "primary": "#E32219",
     "secondary": "#111111",
-    "logo": "img/teams/leverkusen.png",
+    "logo": "img/teams/leverkusen.webp",
     "kit": "plain"
   },
   {
@@ -419,7 +419,7 @@
     "country": "Itálie",
     "primary": "#FFFFFF",
     "secondary": "#111111",
-    "logo": "img/teams/juventus.png",
+    "logo": "img/teams/juventus.webp",
     "kit": "stripes"
   },
   {
@@ -428,7 +428,7 @@
     "country": "Itálie",
     "primary": "#0068A8",
     "secondary": "#111111",
-    "logo": "img/teams/inter.png",
+    "logo": "img/teams/inter.webp",
     "kit": "stripes"
   },
   {
@@ -437,7 +437,7 @@
     "country": "Itálie",
     "primary": "#FB090B",
     "secondary": "#111111",
-    "logo": "img/teams/milan.png",
+    "logo": "img/teams/milan.webp",
     "kit": "stripes"
   },
   {
@@ -446,7 +446,7 @@
     "country": "Itálie",
     "primary": "#12A0D7",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/napoli.png",
+    "logo": "img/teams/napoli.webp",
     "kit": "plain"
   },
   {
@@ -455,7 +455,7 @@
     "country": "Francie",
     "primary": "#004170",
     "secondary": "#DA291C",
-    "logo": "img/teams/psg.png",
+    "logo": "img/teams/psg.webp",
     "kit": "band"
   },
   {
@@ -464,7 +464,7 @@
     "country": "Francie",
     "primary": "#FFFFFF",
     "secondary": "#2FAEE0",
-    "logo": "img/teams/marseille.png",
+    "logo": "img/teams/marseille.webp",
     "kit": "plain"
   },
   {
@@ -473,7 +473,7 @@
     "country": "Další kluby",
     "primary": "#FFFFFF",
     "secondary": "#D2122E",
-    "logo": "img/teams/ajax.png",
+    "logo": "img/teams/ajax.webp",
     "kit": "band"
   },
   {
@@ -482,7 +482,7 @@
     "country": "Další kluby",
     "primary": "#E30613",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/benfica.png",
+    "logo": "img/teams/benfica.webp",
     "kit": "plain"
   },
   {
@@ -491,7 +491,7 @@
     "country": "Další kluby",
     "primary": "#00428C",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/porto.png",
+    "logo": "img/teams/porto.webp",
     "kit": "stripes"
   },
   {
@@ -500,7 +500,7 @@
     "country": "Národní týmy",
     "primary": "#D7141A",
     "secondary": "#11457E",
-    "logo": "img/teams/cze.png",
+    "logo": "img/teams/cze.webp",
     "kit": "plain"
   },
   {
@@ -509,7 +509,7 @@
     "country": "Národní týmy",
     "primary": "#0B4EA2",
     "secondary": "#EE1C25",
-    "logo": "img/teams/svk.png",
+    "logo": "img/teams/svk.webp",
     "kit": "plain"
   },
   {
@@ -518,7 +518,7 @@
     "country": "Národní týmy",
     "primary": "#FFFFFF",
     "secondary": "#111111",
-    "logo": "img/teams/ger.png",
+    "logo": "img/teams/ger.webp",
     "kit": "plain"
   },
   {
@@ -527,7 +527,7 @@
     "country": "Národní týmy",
     "primary": "#FFFFFF",
     "secondary": "#1C2C5B",
-    "logo": "img/teams/eng.png",
+    "logo": "img/teams/eng.webp",
     "kit": "plain"
   },
   {
@@ -536,7 +536,7 @@
     "country": "Národní týmy",
     "primary": "#C60B1E",
     "secondary": "#FFC400",
-    "logo": "img/teams/esp.png",
+    "logo": "img/teams/esp.webp",
     "kit": "plain"
   },
   {
@@ -545,7 +545,7 @@
     "country": "Národní týmy",
     "primary": "#0055A4",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/fra.png",
+    "logo": "img/teams/fra.webp",
     "kit": "plain"
   },
   {
@@ -554,7 +554,7 @@
     "country": "Národní týmy",
     "primary": "#0066CC",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/ita.png",
+    "logo": "img/teams/ita.webp",
     "kit": "plain"
   },
   {
@@ -563,7 +563,7 @@
     "country": "Národní týmy",
     "primary": "#FFDF00",
     "secondary": "#009C3B",
-    "logo": "img/teams/bra.png",
+    "logo": "img/teams/bra.webp",
     "kit": "plain"
   },
   {
@@ -572,7 +572,7 @@
     "country": "Národní týmy",
     "primary": "#75AADB",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/arg.png",
+    "logo": "img/teams/arg.webp",
     "kit": "stripes"
   },
   {
@@ -581,7 +581,7 @@
     "country": "Národní týmy",
     "primary": "#C8102E",
     "secondary": "#006600",
-    "logo": "img/teams/por.png",
+    "logo": "img/teams/por.webp",
     "kit": "plain"
   },
   {
@@ -590,7 +590,7 @@
     "country": "Národní týmy",
     "primary": "#FF6A13",
     "secondary": "#1C1C4B",
-    "logo": "img/teams/ned.png",
+    "logo": "img/teams/ned.webp",
     "kit": "plain"
   },
   {
@@ -599,7 +599,7 @@
     "country": "Národní týmy",
     "primary": "#FFFFFF",
     "secondary": "#DC143C",
-    "logo": "img/teams/pol.png",
+    "logo": "img/teams/pol.webp",
     "kit": "plain"
   },
   {
@@ -608,7 +608,7 @@
     "country": "Národní týmy",
     "primary": "#FF0000",
     "secondary": "#FFFFFF",
-    "logo": "img/teams/cro.png",
+    "logo": "img/teams/cro.webp",
     "kit": "checkers"
   }
 ]

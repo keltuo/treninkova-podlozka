@@ -6,7 +6,7 @@ import phrases from '../src/content/phrases.json';
 import cards from '../src/content/cards.json';
 import { listMats, getMat, patternFor, DEFAULT_MAT_ID } from '../src/config/mats.js';
 
-const voice = (key) => fs.existsSync(`assets/audio/voice/trener/${key}.wav`);
+const voice = (key) => fs.existsSync(`assets/audio/voice/trener/${key}.mp3`);
 
 describe('cviky', () => {
   it('mají jedinečná ID a úroveň 1 až 4', () => {
@@ -38,9 +38,28 @@ describe('podložky', () => {
   });
 });
 
+describe('zvuk', () => {
+  it('hlasy jsou v MP3, nekomprimované WAV by aplikaci zvětšilo o desítky MB', () => {
+    expect(fs.readdirSync('assets/audio/voice/trener').filter((f) => !f.endsWith('.mp3'))).toEqual([]);
+  });
+});
+
+describe('kluby', () => {
+  it('každé uvedené logo existuje a je ve WebP', async () => {
+    const teams = (await import('../src/config/teams.json')).default;
+    const bad = teams.filter((t) => t.logo && (!t.logo.endsWith('.webp') || !fs.existsSync(`assets/${t.logo}`))).map((t) => t.id);
+    expect(bad).toEqual([]);
+  });
+});
+
 describe('karty', () => {
   it('mají jedinečná ID', () => {
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+  });
+
+  it('fotky jsou ve formátu WebP (po stažení nových spusťte scripts/compress-assets.mjs)', () => {
+    expect(cards.filter((c) => c.photo && !c.photo.endsWith('.webp')).map((c) => c.id)).toEqual([]);
+    expect(fs.readdirSync('assets/img/cards').filter((f) => !f.endsWith('.webp'))).toEqual([]);
   });
 
   it('každá uvedená fotka existuje', () => {

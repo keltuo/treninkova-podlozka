@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Změněno
+- Aplikace je zhruba čtyřikrát menší (assety 77 → 17 MB): hlasy Trenéra jsou v MP3 místo WAV, fotky karet a loga klubů ve WebP. Web se poprvé načte rychleji, APK je menší a hlasy pro provoz offline se stáhnou za zlomek času.
+
 ## 1.1.0 – 2026-12-13
 
 ### Přidáno

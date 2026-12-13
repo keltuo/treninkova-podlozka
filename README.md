@@ -161,8 +161,9 @@ K **instalaci ani spuštění aplikace nepotřebujete nic stahovat**: fotky kare
 
 | Příkaz | Co dělá |
 |---|---|
-| `node scripts/gen-voices.mjs && node scripts/trim-voices.mjs` | znovu vygeneruje a ořízne hlasové hlášky Trenéra |
-| `node scripts/fetch-cards.mjs` | znovu stáhne fotky karet z Wikimedia Commons včetně autorů |
+| `node scripts/gen-voices.mjs && node scripts/trim-voices.mjs` | znovu vygeneruje a ořízne hlasové hlášky Trenéra (pak spusťte `compress-assets`) |
+| `node scripts/fetch-cards.mjs` | znovu stáhne fotky karet z Wikimedia Commons včetně autorů (pak spusťte `compress-assets`) |
+| `node scripts/compress-assets.mjs` | převede hlasy do MP3 a fotky karet a loga klubů do WebP, původní soubory smaže (potřebuje ffmpeg) |
 | `node scripts/make-mats.mjs` | znovu vygeneruje JSON podložek |
 | `node scripts/build-art.mjs` | vyřízne grafiku z Gemini (složka `obrazky/`) do `assets/img/art/`; jen část např. `node scripts/build-art.mjs levels` |
 | `node scripts/make-music.mjs` | znovu vygeneruje hudební smyčku k tréninku |

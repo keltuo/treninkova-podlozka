@@ -27,7 +27,7 @@ Webovou verzi lze nainstalovat jako aplikaci. Spouští se pak z plochy přes ce
 - **Android (Chrome):** nabídka ⋮ → **Přidat na plochu** nebo **Instalovat aplikaci**.
 - **Počítač (Chrome, Edge):** ikona instalace v adresním řádku.
 
-Při prvním otevření se uloží základ aplikace (asi 5 MB) a na pozadí se dotáhnou hlasy Trenéra (asi 23 MB). Fotky karet a loga klubů se ukládají, až když je poprvé uvidíte, takže karty, které jste ještě neotevřeli, se bez internetu zobrazí bez fotky. Nová verze aplikace se projeví po zavření a opětovném otevření.
+Při prvním otevření se uloží základ aplikace (asi 5 MB) a na pozadí se dotáhnou hlasy Trenéra (asi 3 MB). Fotky karet a loga klubů se ukládají, až když je poprvé uvidíte, takže karty, které jste ještě neotevřeli, se bez internetu zobrazí bez fotky. Nová verze aplikace se projeví po zavření a opětovném otevření.
 
 ## B) Aplikace pro Android (APK)
 

@@ -1,6 +1,7 @@
 // Audio manager: hlasové hlášky průvodce, efekty, hudba; hlasitost zvlášť.
 // Hlášky jsou v databázi src/content/phrases.json: "fixed" (čísla zón, odpočet) a "groups" (skupiny vět s variantami, losují se).
-// Soubory: assets/audio/voice/<styl>/<klíč>.wav – oříznuté na čistou řeč (scripts/trim-voices.mjs), takže jejich délka = délka hlášky.
+// Soubory: assets/audio/voice/<styl>/<klíč>.mp3 – oříznuté na čistou řeč (scripts/trim-voices.mjs) a zkomprimované
+// (scripts/compress-assets.mjs), takže jejich délka = délka hlášky.
 // Chybí-li soubor, mluví TTS zařízení.
 //
 // Pravidlo „nikdy neusekávat“: v jednu chvíli zní jedna hláška. Další věta počká ve frontě na skutečný konec přehrávání (událost ended),
@@ -91,7 +92,7 @@ function voiceEl(url) {
 /** Přednačte všechny hlášky zvoleného stylu, ať je odezva okamžitá. */
 export function preloadVoices() {
   if (typeof Audio === 'undefined') return;
-  Object.keys(FALLBACK_TEXT).forEach((k) => voiceEl(`${BASE}voice/${style}/${k}.wav`));
+  Object.keys(FALLBACK_TEXT).forEach((k) => voiceEl(`${BASE}voice/${style}/${k}.mp3`));
 }
 
 function pump(delay) {
@@ -119,7 +120,7 @@ function speak(text, token) {
 function start(key, kind) {
   const token = ++tokenN;
   cur = { token, kind };
-  const url = `${BASE}voice/${style}/${key}.wav`;
+  const url = `${BASE}voice/${style}/${key}.mp3`;
   const fallback = () => { release(token); }; // bez robotického záložního hlasu: raději ticho
   if (missing.has(url)) { fallback(); return; }
   const a = voiceEl(url);

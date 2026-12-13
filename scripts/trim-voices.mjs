@@ -1,4 +1,5 @@
 // Ořízne vygenerované MP3 (voice-src/<styl>/*.mp3) na čistou řeč a uloží jako WAV do assets/audio/voice/<styl>/.
+// Aplikace hraje MP3: po tomto skriptu spusťte `node scripts/compress-assets.mjs`, který WAV převede a smaže.
 // Generované nahrávky mají ~0,2 s ticha na začátku a ~1,3 s na konci; bez oříznutí se věty překrývaly a usekávaly. Délka WAV = přesná délka hlášky.
 import { MPEGDecoder } from 'mpg123-decoder';
 import fs from 'node:fs';
