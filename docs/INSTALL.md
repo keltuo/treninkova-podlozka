@@ -19,6 +19,16 @@ Tréninková podložka funguje třemi způsoby. Vyberte ten nejjednodušší pro
 
 > Zvuk se v prohlížeči spustí až po prvním klepnutí nebo stisku klávesy. To je omezení prohlížečů, ne chyba aplikace.
 
+### Přidání na plochu (funguje i bez internetu)
+
+Webovou verzi lze nainstalovat jako aplikaci. Spouští se pak z plochy přes celou obrazovku a po prvním otevření běží i bez připojení.
+
+- **iPad a iPhone (Safari):** tlačítko Sdílet → **Přidat na plochu**.
+- **Android (Chrome):** nabídka ⋮ → **Přidat na plochu** nebo **Instalovat aplikaci**.
+- **Počítač (Chrome, Edge):** ikona instalace v adresním řádku.
+
+Při prvním otevření se uloží základ aplikace (asi 5 MB) a na pozadí se dotáhnou hlasy Trenéra (asi 23 MB). Fotky karet a loga klubů se ukládají, až když je poprvé uvidíte, takže karty, které jste ještě neotevřeli, se bez internetu zobrazí bez fotky. Nová verze aplikace se projeví po zavření a opětovném otevření.
+
 ## B) Aplikace pro Android (APK)
 
 1. Na telefonu otevřete stránku **Releases**: https://github.com/kuba-uhlir/treninkova-podlozka/releases

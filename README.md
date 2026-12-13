@@ -54,6 +54,7 @@ Odkaz vytvoří hotového ukázkového hráče **Jakuba** (číslo 24, česká r
 | Chci… | Návod |
 |---|---|
 | **vyzkoušet hned** v prohlížeči | otevřít [webovou verzi](https://kuba-uhlir.github.io/treninkova-podlozka/) nebo [demo s hotovým hráčem](https://kuba-uhlir.github.io/treninkova-podlozka/?demo) |
+| **iPad, iPhone, počítač** jako aplikaci | otevřít webovou verzi a zvolit **Přidat na plochu**; běží pak i bez internetu, viz návod |
 | **Android telefon nebo tablet** | [stáhnout APK (`treninkova-podlozka.apk`)](https://github.com/kuba-uhlir/treninkova-podlozka/releases/latest/download/treninkova-podlozka.apk), všechna vydání jsou v [Releases](https://github.com/kuba-uhlir/treninkova-podlozka/releases) |
 | **Android TV** | stejné APK přes aplikaci Downloader nebo USB, viz návod |
 
@@ -104,7 +105,10 @@ npm run dev          # http://localhost:5173
 ```bash
 npm run build        # hotová stránka v dist/
 npm run build:web    # varianta, která jde otevřít i ze souboru (Fotbal-web/index.html)
+npm test             # automatické testy (Vitest)
 ```
+
+Oba buildy obsahují `sw.js` a `app.webmanifest`, takže web nasazený přes HTTPS jde nainstalovat jako aplikace (PWA) a běží offline. Service worker vzniká ze šablony [`src/pwa/sw.js`](src/pwa/sw.js), seznam souborů do něj doplňuje [`vite.pwa.js`](vite.pwa.js).
 
 ### Jako Android / Android TV aplikace
 
@@ -151,6 +155,8 @@ K **instalaci ani spuštění aplikace nepotřebujete nic stahovat**: fotky kare
 | `node scripts/fetch-cards.mjs` | znovu stáhne fotky karet z Wikimedia Commons včetně autorů |
 | `node scripts/make-mats.mjs` | znovu vygeneruje JSON podložek |
 | `node scripts/build-art.mjs` | vyřízne grafiku z Gemini (složka `obrazky/`) do `assets/img/art/`; jen část např. `node scripts/build-art.mjs levels` |
+| `node scripts/make-music.mjs` | znovu vygeneruje hudební smyčku k tréninku |
+| `node scripts/build-pwa-icons.mjs` | vyrobí ikony webové aplikace do `assets/icons/` (potřebuje ffmpeg) |
 | `node scripts/screenshots.mjs` | pořídí snímky obrazovek do `docs/screenshots` |
 
 Popisy hráčů jsou v [`src/content/players.json`](src/content/players.json), zajímavosti na rubu karet v [`src/content/facts.json`](src/content/facts.json). Obojí lze přímo upravovat.

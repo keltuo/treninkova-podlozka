@@ -1,5 +1,6 @@
 // Build webové verze, která jde otevřít dvojklikem (file://) – bez serveru: jeden klasický skript místo ES modulů.
 import { defineConfig } from 'vite';
+import pwa from './vite.pwa.js';
 
 const classicScript = () => ({
   name: 'classic-script',
@@ -13,7 +14,7 @@ const classicScript = () => ({
 export default defineConfig({
   base: './',
   publicDir: 'assets',
-  plugins: [classicScript()],
+  plugins: [classicScript(), pwa()],
   build: {
     target: 'es2019',
     outDir: 'Fotbal-web',

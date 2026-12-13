@@ -5,11 +5,13 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 ## Nevydáno
 
 ### Přidáno
-- Obrazovka při tréninku, rozcvičce a zápasu nezhasne. V prohlížeči se používá Screen Wake Lock, v Android aplikaci nativní plugin `KeepAwake`.
+- Obrazovka při tréninku, rozcvičce a během hry v zápasu nezhasne (v nabídce zápasu a na jeho výsledku se chová běžně). V prohlížeči se používá Screen Wake Lock, v Android aplikaci nativní plugin `KeepAwake`.
 - Hudba na pozadí tréninku: klidná smyčka `assets/audio/music/bg_main.wav`, kterou syntetizuje `scripts/make-music.mjs`.
 
+- Webová verze je instalovatelná aplikace (PWA): jde přidat na plochu na iPadu, iPhonu, Androidu i počítači a běží bez internetu. Základ aplikace se uloží hned, hlasy Trenéra se dotáhnou na pozadí, fotky karet a loga klubů při prvním zobrazení.
+
 ### Vývoj
-- Automatické testy (Vitest, `npm test`): odměny, skládání tréninku, XP a kontrola, že každý cvik a hláška má nahrávku a každá karta fotku. Testy běží v CI před sestavením webu i APK.
+- Automatické testy (Vitest, `npm test`): odměny, skládání tréninku, XP a kontrola, že každý cvik a hláška má nahrávku a každá karta fotku. Testy běží v CI před sestavením webu i APK. Pokrývají i service worker a zámek displeje.
 
 ### Opraveno
 - Posuvník „Hudba“ v nastavení pro rodiče dosud nic neovládal, protože hudební soubor v aplikaci chyběl.

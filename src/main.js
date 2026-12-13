@@ -1,6 +1,7 @@
 import './ui/styles.css';
 import { cssVars } from './ui/tokens.js';
 import { initFocus } from './core/focus.js';
+import { initPwa } from './core/pwa.js';
 import { register, go } from './core/router.js';
 import { setVolume, setVoiceStyle, setVoiceIndex, setVoiceMode } from './core/audio.js';
 import { settings } from './storage/index.js';
@@ -46,6 +47,7 @@ register('myWorkouts', myWorkouts);
 register('about', about);
 
 initFocus();
+initPwa();
 // start: načtení nastavení; první hráč se vytvoří průvodcem „Nový hráč“
 async function boot() {
   try {
