@@ -292,6 +292,6 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
   }, 80);
   playMusic('bg_main');
   enter('preview');
-  setTimeout(() => el.focus(), 0);
+  setTimeout(() => el.focus({ preventScroll: true }), 0);
   return el;
 }

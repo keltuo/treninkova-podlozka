@@ -16,7 +16,9 @@ html, body {
   font-size: calc(var(--u) * 1.7); -webkit-tap-highlight-color: transparent; user-select: none;
 }
 /* Pozadí: čistá černá + pomalu plující jemné záře */
-#app { height: 100%; width: 100%; position: relative; background: transparent; overflow: hidden; z-index: 1; }
+/* overflow: clip (ne jen hidden): kontejner se nesmí dát posunout ani programově (fokus, otočení telefonu),
+   jinak obrazovka zůstane uříznutá. Posouvají se jen jednotlivé obrazovky uvnitř. Starší prohlížeče berou hidden. */
+#app { height: 100%; width: 100%; position: relative; background: transparent; overflow: hidden; overflow: clip; z-index: 1; }
 /* vodoznak s logem týmu (za obsahem) */
 #bgwm { position: fixed; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 4vmin; pointer-events: none; }
 #bgwm img { height: 80vmin; width: 80vmin; object-fit: contain; opacity: .07; filter: saturate(.8); animation: wmin 1s ease-out backwards; }

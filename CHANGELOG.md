@@ -4,6 +4,10 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Opraveno
+- Po rychlém otočení telefonu už obrazovka nezůstane posunutá do strany s uříznutou podložkou.
+- Když prohlížeč zablokuje přehrání zvukového efektu, aplikace už zbytečně nehledá neexistující soubor MP3.
+
 ### Přidáno
 - Trénink se sám pozastaví, když aplikace zmizí na pozadí (jiná aplikace, zamčený displej, jiná záložka). Hlas i hudba ztichnou a po návratu je ticho, dokud hráč nezvolí „Pokračovat“.
 

@@ -49,3 +49,31 @@ describe('hudba a pozadí', () => {
     expect(() => { audio.pauseMusic(); audio.resumeMusic(); }).not.toThrow();
   });
 });
+
+describe('zvukové efekty', () => {
+  const sfxMade = () => made.filter((a) => a.src.includes('sfx/')).map((a) => a.src.split('/').pop());
+  const load = async (AudioClass) => { made = []; vi.resetModules(); vi.stubGlobal('window', {}); vi.stubGlobal('Audio', AudioClass); return import('../src/core/audio.js'); };
+  const settle = () => new Promise((r) => setTimeout(r, 10));
+
+  it('zablokované přehrání nehledá MP3, které neexistuje', async () => {
+    class Blocked extends FakeAudio { play() { return Promise.reject(new Error('NotAllowedError')); } }
+    const audio = await load(Blocked);
+    audio.sfx('intro'); await settle();
+    expect(sfxMade()).toEqual(['intro.wav']);
+  });
+
+  it('když WAV opravdu chybí, zkusí se MP3', async () => {
+    class Missing extends FakeAudio { play() { setTimeout(() => this.onerror && this.onerror(), 0); return new Promise(() => {}); } }
+    const audio = await load(Missing);
+    audio.sfx('intro'); await settle();
+    expect(sfxMade()).toEqual(['intro.wav', 'intro.mp3']);
+  });
+});
+
+describe('kontejner aplikace', () => {
+  it('nejde posunout ani programově (overflow: clip), jinak po otočení telefonu zůstane obrazovka uříznutá', async () => {
+    const css = (await import('node:fs')).readFileSync('src/ui/styles.css', 'utf8');
+    const rule = /#app\s*\{([^}]*)\}/.exec(css)[1];
+    expect(rule).toMatch(/overflow:\s*hidden;\s*overflow:\s*clip/);
+  });
+});

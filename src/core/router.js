@@ -6,6 +6,13 @@ const stack = [];
 const awake = new Set(); // obrazovky, na kterých nesmí zhasnout displej (trénink, rozcvička); zápas si to řídí sám
 export const register = (name, fn, opts = {}) => { screens[name] = fn; if (opts.awake) awake.add(name); };
 
+/** Vrátí kontejner aplikace i stránku na začátek, svisle i vodorovně. */
+export function resetScroll(app = document.getElementById('app')) {
+  [app, document.documentElement, document.body].forEach((n) => { if (n) { n.scrollTop = 0; n.scrollLeft = 0; } });
+}
+// Pojistka pro prohlížeče bez overflow: clip: po otočení zařízení nesmí zůstat obrazovka posunutá do strany.
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => resetScroll());
+
 export function go(name, params = {}, { replace = false } = {}) {
   const app = document.getElementById('app');
   const screen = screens[name];
@@ -14,7 +21,7 @@ export function go(name, params = {}, { replace = false } = {}) {
   stack.push({ name, params });
   setAwake(awake.has(name));
   app.replaceChildren();
-  app.scrollTop = 0; document.documentElement.scrollTop = 0; document.body.scrollTop = 0; // po dlouhé obrazovce (formulář) nenechat zbytkový posun
+  resetScroll(app); // po dlouhé obrazovce (formulář) nenechat zbytkový posun
   onBack(back); // výchozí Back = zpět; obrazovka může přepsat přes api.onBack
   const el = screen(params, { go, back, onBack });
   app.appendChild(el);

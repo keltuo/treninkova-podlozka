@@ -192,7 +192,8 @@ function playSimple(channel, key, ext) {
   });
 }
 /** Zvukový efekt (když chybí soubor, tiše se přeskočí). */
-export function sfx(key) { playSimple('sfx', key, 'wav').catch(() => playSimple('sfx', key, 'mp3')).catch(() => {}); }
+// Efekty jsou ve WAV; MP3 se zkouší, jen když WAV opravdu chybí (ne když prohlížeč přehrání zablokoval).
+export function sfx(key) { playSimple('sfx', key, 'wav').catch((e) => (e.message === 'missing' ? playSimple('sfx', key, 'mp3') : null)).catch(() => {}); }
 
 export function playMusic(key = 'bg_main') {
   stopMusic();
