@@ -4,6 +4,8 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+## 1.2.0 – 2026-12-13
+
 ### Změněno
 - Výzva dne se už nesplní jedním klepnutím: karta otevře detail a splnění se zapíše až po potvrzení „Splnil jsem“.
 
