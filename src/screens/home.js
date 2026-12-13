@@ -27,12 +27,18 @@ export default function home({ profileId }, { go }) {
     nameRow.append(h('div', 'title', p.name));
     if (team) nameRow.append(teamLogo(team, u(5)));
     info.append(h('div', 'eyebrow', `Level ${lv.level} · ${lv.rank}`), nameRow);
-    const nx = nextXpReward(p.xp || 0);
     const bar = h('div', '');
     bar.style.cssText = `width:${u(34)};height:${u(1.1)};background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden`;
-    bar.innerHTML = `<div style="width:${nx ? Math.round(nx.progress * 100) : 100}%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-sun),var(--acc-soft));box-shadow:0 0 12px rgba(var(--acc-rgb),.55)"></div>`;
-    const xpt = h('div', 'muted', nx ? `${p.xp || 0} XP · ${nx.reward.name} za ${nx.remaining} XP` : `${p.xp || 0} XP · všechny odměny za XP máš`);
+    bar.innerHTML = `<div style="width:0%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c-sun),var(--acc-soft));box-shadow:0 0 12px rgba(var(--acc-rgb),.55)"></div>`;
+    const xpt = h('div', 'muted');
     xpt.style.fontSize = u(1.7);
+    // XP, lišta i zbývající body se kreslí z jednoho místa, aby po splnění výzvy dne neukazovaly starý stav
+    const paintXp = () => {
+      const nx = nextXpReward(p.xp || 0);
+      bar.firstChild.style.width = `${nx ? Math.round(nx.progress * 100) : 100}%`;
+      xpt.textContent = nx ? `${p.xp || 0} XP · ${nx.reward.name} za ${nx.remaining} XP` : `${p.xp || 0} XP · všechny odměny za XP máš`;
+    };
+    paintXp();
     info.append(bar, xpt);
     top.append(info);
 
@@ -72,7 +78,7 @@ export default function home({ profileId }, { go }) {
     wl.lastChild.style.cssText = `font-weight:700;font-size:${u(1.8)}`;
     wk.append(wl);
     week.forEach((d) => { const c = h('div', ''); c.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:${u(0.2)};width:${u(6)};padding:${u(0.4)} 0;border-radius:var(--r-sm);${d.today ? 'border:1px solid var(--c-sun);background:rgba(var(--acc-rgb),.12)' : 'border:1px solid transparent'};${d.future ? 'opacity:.45' : ''}`; c.innerHTML = `<div style="font-size:${u(1.2)};font-weight:700;color:var(--c-mute);letter-spacing:.08em">${d.label}</div><div style="font-size:${u(1.6)};font-weight:700">${d.num}.${d.month}.</div><div style="font-size:${u(2.4)};display:flex;color:${d.trained ? 'var(--c-sun)' : 'rgba(255,255,255,.22)'};${d.trained ? 'filter:drop-shadow(0 0 8px rgba(var(--acc-rgb),.6))' : ''}">${icon(d.trained ? 'star' : 'starO')}</div>`; wk.append(c); });
-    const ch = btn('', 'card', async () => { if (!challengeDone(p) && await completeChallenge(p)) { paintCh(); sayGroup('praise', { kind: 'phrase' }); } });
+    const ch = btn('', 'card', async () => { if (!challengeDone(p) && await completeChallenge(p)) { paintCh(); paintXp(); sayGroup('praise', { kind: 'phrase' }); } });
     ch.style.cssText += `;text-align:left;display:flex;flex-direction:column;gap:${u(0.5)};padding:${u(0.9)} ${u(1.4)};border-radius:var(--r-btn);width:${u(30)};min-width:0`;
     const paintCh = () => { const dn = challengeDone(p); ch.style.borderColor = dn ? 'var(--c-sun)' : ''; ch.innerHTML = `<div class="eyebrow" style="color:var(--c-sun)">Výzva dne · ${dn ? 'splněno' : `+${CHALLENGE_XP} XP`}</div><div style="font-weight:700;font-size:${u(1.45)};line-height:1.25">${challengeOf()}</div><div style="font-size:${u(1.3)};color:var(--c-mute)">${dn ? 'Skvělé, zítra bude nová výzva' : 'Až ji splníš, stiskni OK'}</div>`; };
     paintCh();
