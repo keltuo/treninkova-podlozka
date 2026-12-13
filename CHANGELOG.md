@@ -4,9 +4,6 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
-### Změněno
-- Aplikace je zhruba čtyřikrát menší (assety 77 → 17 MB): hlasy Trenéra jsou v MP3 místo WAV, fotky karet a loga klubů ve WebP. Web se poprvé načte rychleji, APK je menší a hlasy pro provoz offline se stáhnou za zlomek času.
-
 ## 1.1.0 – 2026-12-13
 
 ### Přidáno
@@ -17,6 +14,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 - Webová verze je instalovatelná aplikace (PWA): jde přidat na plochu na iPadu, iPhonu, Androidu i počítači a běží bez internetu. Základ aplikace se uloží hned, hlasy Trenéra se dotáhnou na pozadí, fotky karet a loga klubů při prvním zobrazení.
 - Na telefonu drženém na výšku se místo nečitelně malého rozhraní zobrazí výzva k otočení. Android aplikace i nainstalovaná webová aplikace se spouštějí rovnou na šířku.
 - Záloha a obnova dat v Rodiče → Data a zabezpečení. Záloha uloží hráče, historii a vlastní tréninky do souboru; obnova je sloučí s daty v zařízení a nic nesmaže, takže jde spojit postup ze dvou zařízení. PIN a nastavení zařízení se nezálohují.
+
+### Změněno
+- Aplikace je zhruba čtyřikrát menší (assety 77 → 17 MB): hlasy Trenéra jsou v MP3 místo WAV, fotky karet a loga klubů ve WebP. Web se poprvé načte rychleji, APK je menší a hlasy pro provoz offline se stáhnou za zlomek času.
 
 ### Vývoj
 - Android aplikaci lze podepisovat stálým klíčem (lokálně i na GitHubu), takže novou verzi jde nainstalovat přes starou. Návod je v `docs/ANDROID.md`.
