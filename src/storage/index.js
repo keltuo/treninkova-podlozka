@@ -40,3 +40,12 @@ export const settings = {
   async load() { return { ...this.defaults, ...((await storage.get('settings', 'main')) || {}) }; },
   async save(patch) { const cur = await this.load(); await storage.put('settings', { ...cur, ...patch, id: 'main' }); },
 };
+
+/**
+ * Vypínač hudby (tlačítko v pauze tréninku): vrací změnu nastavení. Vypnutí si zapamatuje dosavadní hlasitost,
+ * zapnutí ji vrátí; když žádná zapamatovaná není (hudbu ztlumil rodič posuvníkem), použije se výchozí.
+ */
+export function musicTogglePatch(s) {
+  if (s.volMusic > 0) return { volMusic: 0, volMusicPrev: s.volMusic };
+  return { volMusic: s.volMusicPrev > 0 ? Math.min(1, s.volMusicPrev) : settings.defaults.volMusic };
+}

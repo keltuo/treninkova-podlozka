@@ -1,6 +1,7 @@
 import { createMatView } from '../ui/MatView.js';
 import { h, btn, u, icon, jerseyEl } from '../ui/dom.js';
-import { say, sayGroup, stopVoice, voiceBusy, sfx, playMusic, stopMusic, pauseMusic, resumeMusic } from '../core/audio.js';
+import { say, sayGroup, stopVoice, voiceBusy, sfx, playMusic, stopMusic, pauseMusic, resumeMusic, getVolume, setVolume } from '../core/audio.js';
+import { settings, musicTogglePatch } from '../storage/index.js';
 import { REST_SEC, beatMs, TYPE_NAMES, drillType, weakFootOf, tempoLabel } from '../domain/trainer.js';
 import { patternFor, directionKey, zonePoint } from '../config/mats.js';
 
@@ -260,7 +261,16 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
     const row = h('div', 'flex gap-8');
     const go1 = btn(`${icon('play')}Pokračovat`, 'btn-primary', () => setPaused(false), { auto: true });
     const stop = btn(`${icon('stop')}Ukončit`, 'btn', () => finish(true));
-    row.append(go1, stop); overlay.append(tt, row); el.appendChild(overlay);
+    // hudbu jde vypnout přímo tady, bez cesty do nastavení pro rodiče; volba se uloží i pro příští tréninky
+    const mus = btn('', 'btn', async () => {
+      let s; try { s = await settings.load(); } catch (e) { s = { ...settings.defaults, volMusic: getVolume('music') }; }
+      const patch = musicTogglePatch({ ...s, volMusic: getVolume('music') });
+      setVolume('music', patch.volMusic); paintMus();
+      try { await settings.save(patch); } catch (e) { /* bez databáze platí aspoň do konce tréninku */ }
+    });
+    const paintMus = () => { mus.textContent = getVolume('music') > 0 ? 'Hudba: zapnuto' : 'Hudba: vypnuto'; };
+    paintMus();
+    row.append(go1, mus, stop); overlay.append(tt, row); el.appendChild(overlay);
     overlay.addEventListener('click', (e) => e.stopPropagation());
     go1.focus();
     onBack(() => setPaused(false));

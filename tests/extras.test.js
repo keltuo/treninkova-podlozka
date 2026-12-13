@@ -65,3 +65,24 @@ describe('časovač výzvy', () => {
     expect(clock(0)).toBe('00:00');
   });
 });
+
+describe('vypínač hudby v pauze', () => {
+  it('vypnutí si pamatuje hlasitost a zapnutí ji vrátí', async () => {
+    const { musicTogglePatch } = await import('../src/storage/index.js');
+    const off = musicTogglePatch({ volMusic: 0.7 });
+    expect(off).toEqual({ volMusic: 0, volMusicPrev: 0.7 });
+    expect(musicTogglePatch({ volMusic: 0, ...off })).toEqual({ volMusic: 0.7 });
+  });
+
+  it('hudba ztlumená posuvníkem se zapne na výchozí hlasitost', async () => {
+    const { musicTogglePatch, settings } = await import('../src/storage/index.js');
+    expect(musicTogglePatch({ volMusic: 0 })).toEqual({ volMusic: settings.defaults.volMusic });
+    expect(musicTogglePatch({ volMusic: 0, volMusicPrev: 0 })).toEqual({ volMusic: settings.defaults.volMusic });
+    expect(settings.defaults.volMusic).toBeGreaterThan(0);
+  });
+
+  it('nesmyslně vysoká zapamatovaná hlasitost se ořízne', async () => {
+    const { musicTogglePatch } = await import('../src/storage/index.js');
+    expect(musicTogglePatch({ volMusic: 0, volMusicPrev: 5 })).toEqual({ volMusic: 1 });
+  });
+});

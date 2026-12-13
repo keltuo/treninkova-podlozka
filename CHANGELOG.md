@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Přidáno
+- Hudbu jde vypnout a zapnout přímo v pauze tréninku. Volba se uloží i pro příští tréninky.
+
 ### Změněno
 - Hudba k tréninku je svižnější a sportovnější: stadionový rytmus (buben, tlesknutí, běžící bas, krátké akordy) ve 124 úderech za minutu místo klidné smyčky.
 
