@@ -21,6 +21,10 @@ import match from './screens/match.js';
 import warmup from './screens/warmup.js';
 import myWorkouts from './screens/myWorkouts.js';
 import about from './screens/about.js';
+import castIdle from './screens/castIdle.js';
+import castRemote from './screens/castRemote.js';
+import { castMode, initCastSender } from './cast/sender.js';
+import { initReceiver } from './cast/receiver.js';
 
 // pozadí celé aplikace: tmavé hřiště z linek (obrázek se hledá relativně k index.html)
 document.body.style.background = "#000 url('img/art/bg_menu.webp') center / cover no-repeat";
@@ -45,11 +49,16 @@ register('match', match); // displej si drží sám jen během hry (ne v nabídc
 register('warmup', warmup, { awake: true });
 register('myWorkouts', myWorkouts);
 register('about', about);
+register('castIdle', castIdle);                       // televize při castování čeká na tablet
+register('castRemote', castRemote, { awake: true }); // tablet řídí trénink na televizi; uspaný by nepřijal výsledek
 
 initFocus();
-initPwa();
+const onTv = castMode(); // stránka běží v televizi jako obrazovka pro castování
+if (!onTv) initPwa();    // televize si aplikaci neukládá, aby vždy měla stejnou verzi jako tablet
 // start: načtení nastavení; první hráč se vytvoří průvodcem „Nový hráč“
 async function boot() {
+  if (onTv) return initReceiver(go);
+  initCastSender(); // nečeká se: bez internetu nebo mimo Chrome se castování jen nenabídne
   try {
     const s = await settings.load();
     setVolume('voice', s.volVoice); setVolume('sfx', s.volSfx); setVolume('music', s.volMusic);

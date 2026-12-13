@@ -7,6 +7,7 @@ import { getMat } from '../config/mats.js';
 import { applyTheme, getTeam, teamLogo } from '../ui/theme.js';
 import { nextXpReward } from '../domain/rewards.js';
 import { weekOf, WEEK_GOAL, challengeOf, challengeDone, completeChallenge, CHALLENGE_XP, launch } from '../domain/extras.js';
+import { castState, onCastChange, requestCast, endCast } from '../cast/sender.js';
 
 // Domů: hráč, hodnost a postup nahoře, jedno velké tlačítko „Trénink“, pod ním tři jednoduché dlaždice.
 export default function home({ profileId }, { go }) {
@@ -38,7 +39,7 @@ export default function home({ profileId }, { go }) {
 
     const start = btn(`${icon('play')}Trénink`, 'btn-primary', async () => {
       const s = await settings.load();
-      sayGroup('welcome');
+      if (!castState().connected) sayGroup('welcome'); // při castování mluví televize
       const mat = getMat(s.matId);
       const workout = buildWorkout(s.workoutMin, lv.level, mat, s.difficulty, p.hand || 'right');
       if (workout.length) launch(go, p, { profile: p, mat, workout, tempoMul: tempoFor(s, lv.level) });
@@ -88,7 +89,20 @@ export default function home({ profileId }, { go }) {
     const sw = btn(`${icon('users')}Hráči`, 'btn', () => go('profiles', {}, { replace: true }));
     sw.style.cssText += `;position:absolute;top:${u(2.6)};left:${u(3)};min-height:${u(5)};min-width:0;font-size:${u(1.8)};padding:0 ${u(2.2)}`;
 
-    el.append(sw, top, start, mid2, row, hist);
+    // castování na televizi: tlačítko je vidět, jen když je nějaká televize v dosahu (nebo už připojená)
+    const tv = btn('', 'btn', () => (castState().connected ? endCast() : requestCast()));
+    tv.style.cssText += `;position:absolute;top:${u(2.6)};right:${u(3)};min-height:${u(5)};min-width:0;font-size:${u(1.8)};padding:0 ${u(2.2)}`;
+    const paintTv = () => {
+      const c = castState();
+      tv.style.display = c.available || c.connected ? '' : 'none';
+      tv.className = c.connected ? 'btn-primary' : 'btn';
+      tv.innerHTML = `${icon('cast')}${c.connected ? 'Vysílá se na TV' : 'Televize'}`;
+      tv.title = c.connected ? `Připojeno: ${c.device}. Klepnutím spojení ukončíš.` : 'Trénink poběží na televizi, tablet zůstane jako ovladač';
+    };
+    const offTv = onCastChange(() => (el.isConnected ? paintTv() : offTv()));
+    paintTv();
+
+    el.append(sw, tv, top, start, mid2, row, hist);
     start.focus();
   })();
   return el;

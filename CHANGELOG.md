@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Přidáno
+- Castování tréninku na televizi přes Google Cast: tablet (Chrome) je ovladač, televize s Chromecastem nebo Google TV zobrazuje podložku a mluví. Postup se ukládá jen na tabletu. Je vypnuté, dokud se do `src/config/cast.json` nedoplní ID aplikace z Google Cast konzole; návod je v `docs/CAST.md`. Z nainstalované Android aplikace zatím castovat nejde.
+
 ## 1.1.0 – 2026-12-13
 
 ### Přidáno

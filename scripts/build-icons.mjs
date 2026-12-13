@@ -7,7 +7,7 @@ const MAP = {
   play: ['play', true], stop: ['square', true], users: ['users'], lock: ['lock'], plus: ['plus'], check: ['check'], back: ['arrow-left'],
   edit: ['pencil'], grid: ['layout-grid'], trophy: ['trophy'], trash: ['trash-2'], camera: ['camera'], home: ['house'], warn: ['triangle-alert'],
   swords: ['swords'], list: ['list-checks'], cards: ['layers'], star: ['star', true], starO: ['star'],
-  levels: ['chart-no-axes-column-increasing'], profile: ['user-round'], info: ['info'], ball: ['circle-dot'],
+  levels: ['chart-no-axes-column-increasing'], profile: ['user-round'], info: ['info'], ball: ['circle-dot'], cast: ['cast'],
 };
 
 const dir = 'node_modules/lucide-static/icons';

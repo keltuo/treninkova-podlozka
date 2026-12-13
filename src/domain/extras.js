@@ -1,5 +1,6 @@
 import cardsData from '../content/cards.json';
 import { saveProfile } from './profiles.js';
+import { trainingScreen } from '../cast/sender.js';
 
 // ---- týden: Po až Ne, hvězdička za každý den s tréninkem ----
 export const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -88,7 +89,7 @@ export async function saveRecord(p, drillId, count) {
 }
 
 /** Spustí trénink; při prvním tréninku dne se před ním hráč zeptá, jestli chce rozcvičku. */
-export const launch = (go, profile, params) => (warmupNeeded(profile) ? go('warmup', { profile, next: params }) : go('player', params));
+export const launch = (go, profile, params) => (warmupNeeded(profile) ? go('warmup', { profile, next: params }) : go(trainingScreen(), params));
 
 // ---- rub karty: zajímavost (ručně psaná, jinak krátký popis z české Wikipedie) ----
 import factsData from '../content/facts.json';

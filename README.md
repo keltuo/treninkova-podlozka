@@ -58,7 +58,7 @@ Odkaz vytvoří hotového ukázkového hráče **Jakuba** (číslo 24, česká r
 | **Android telefon nebo tablet** | [stáhnout APK (`treninkova-podlozka.apk`)](https://github.com/kuba-uhlir/treninkova-podlozka/releases/latest/download/treninkova-podlozka.apk), všechna vydání jsou v [Releases](https://github.com/kuba-uhlir/treninkova-podlozka/releases) |
 | **Android TV** | stejné APK přes aplikaci Downloader nebo USB, viz návod |
 
-Podrobný postup krok za krokem je v **[docs/INSTALL.md](docs/INSTALL.md)**.
+Podrobný postup krok za krokem je v **[docs/INSTALL.md](docs/INSTALL.md)**. Trénink jde z tabletu poslat na televizi přes Google Cast, tablet pak slouží jako ovladač: zapnutí popisuje **[docs/CAST.md](docs/CAST.md)**.
 
 ## Ukázky
 
