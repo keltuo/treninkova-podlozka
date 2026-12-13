@@ -28,7 +28,7 @@ Object.entries(cssVars()).forEach(([k, v]) => document.documentElement.style.set
 register('profiles', profiles);
 register('createProfile', createProfileScreen);
 register('home', home);
-register('player', player);
+register('player', player, { awake: true });
 register('result', result);
 register('pin', pinScreen);
 register('pinReset', pinResetScreen);
@@ -40,8 +40,8 @@ register('rewards', rewards);
 register('intro', intro);
 register('newPlayer', newPlayer);
 register('cards', cards);
-register('match', match);
-register('warmup', warmup);
+register('match', match, { awake: true });
+register('warmup', warmup, { awake: true });
 register('myWorkouts', myWorkouts);
 register('about', about);
 

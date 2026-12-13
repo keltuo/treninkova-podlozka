@@ -1,8 +1,10 @@
 import { focusInitial, onBack } from './focus.js';
+import { setAwake } from './wake.js';
 
 const screens = {};
 const stack = [];
-export const register = (name, fn) => { screens[name] = fn; };
+const awake = new Set(); // obrazovky, na kterých nesmí zhasnout displej (trénink, rozcvička, zápas)
+export const register = (name, fn, opts = {}) => { screens[name] = fn; if (opts.awake) awake.add(name); };
 
 export function go(name, params = {}, { replace = false } = {}) {
   const app = document.getElementById('app');
@@ -10,6 +12,7 @@ export function go(name, params = {}, { replace = false } = {}) {
   if (!screen) throw new Error(`Neznámá obrazovka: ${name}`);
   if (replace) stack.pop();
   stack.push({ name, params });
+  setAwake(awake.has(name));
   app.replaceChildren();
   app.scrollTop = 0; document.documentElement.scrollTop = 0; document.body.scrollTop = 0; // po dlouhé obrazovce (formulář) nenechat zbytkový posun
   onBack(back); // výchozí Back = zpět; obrazovka může přepsat přes api.onBack
