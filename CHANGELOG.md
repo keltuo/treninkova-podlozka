@@ -10,9 +10,10 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 - Webová verze je instalovatelná aplikace (PWA): jde přidat na plochu na iPadu, iPhonu, Androidu i počítači a běží bez internetu. Základ aplikace se uloží hned, hlasy Trenéra se dotáhnou na pozadí, fotky karet a loga klubů při prvním zobrazení.
 - Na telefonu drženém na výšku se místo nečitelně malého rozhraní zobrazí výzva k otočení. Android aplikace i nainstalovaná webová aplikace se spouštějí rovnou na šířku.
+- Záloha a obnova dat v Rodiče → Data a zabezpečení. Záloha uloží hráče, historii a vlastní tréninky do souboru; obnova je sloučí s daty v zařízení a nic nesmaže, takže jde spojit postup ze dvou zařízení. PIN a nastavení zařízení se nezálohují.
 
 ### Vývoj
-- Automatické testy (Vitest, `npm test`): odměny, skládání tréninku, XP a kontrola, že každý cvik a hláška má nahrávku a každá karta fotku. Testy běží v CI před sestavením webu i APK. Pokrývají i service worker a zámek displeje.
+- Automatické testy (Vitest, `npm test`): odměny, skládání tréninku, XP a kontrola, že každý cvik a hláška má nahrávku a každá karta fotku. Testy běží v CI před sestavením webu i APK. Pokrývají i service worker, zámek displeje a slučování dat při obnově ze zálohy.
 
 ### Opraveno
 - Posuvník „Hudba“ v nastavení pro rodiče dosud nic neovládal, protože hudební soubor v aplikaci chyběl.

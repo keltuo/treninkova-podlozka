@@ -12,11 +12,12 @@ export const listProfiles = () => storage.list('profiles');
 export const getProfile = (id) => storage.get('profiles', id);
 
 export async function createProfile({ name = '', avatar = AVATARS[0], color = COLORS[0], color2 = '#FFFFFF', jersey = '', photo = null, team = null, hand = 'right', isGuest = false, face = 0 }) {
-  const p = { id: uid(), name: name || (isGuest ? 'Host' : 'Hráč'), avatar, color, color2, jersey, photo, team, hand, isGuest, face, xp: 0, level: 1, createdAt: Date.now() };
+  const p = { id: uid(), name: name || (isGuest ? 'Host' : 'Hráč'), avatar, color, color2, jersey, photo, team, hand, isGuest, face, xp: 0, level: 1, createdAt: Date.now(), updatedAt: Date.now() };
   await storage.put('profiles', p);
   return p;
 }
-export const saveProfile = (p) => storage.put('profiles', p);
+/** Uloží hráče a poznačí čas změny (podle něj se při slučování dat ze dvou zařízení pozná novější verze). */
+export const saveProfile = (p) => { p.updatedAt = Date.now(); return storage.put('profiles', p); };
 
 export async function deleteProfile(id) {
   await storage.remove('profiles', id);

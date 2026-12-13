@@ -67,6 +67,15 @@ Pokud má TV prohlížeč, otevřete adresu z části A.
 2. V **Rodiče** (zámek dole) nastavte podložku, tempo, délku tréninku a hlas Trenéra. Při prvním vstupu do Rodičů si vytvoříte vlastní čtyřmístný PIN (později ho změníte v Rodiče → Data a zabezpečení). Když ho zapomenete, obnovíte ho přes „Zapomněl jsem PIN“.
 3. Postavte podložku před televizi a začněte **Trénink**. Trenér hlasem říká, kam s míčem.
 
+## Záloha a přenos postupu
+
+Postup hráčů je uložený jen v zařízení. V **Rodiče → Data a zabezpečení** jde zálohovat do souboru a na jiném zařízení (nebo po přeinstalování) obnovit.
+
+- **Zálohovat do souboru:** v prohlížeči se soubor stáhne, v Android aplikaci se nabídne sdílení (Disk, e-mail, Soubory).
+- **Obnovit ze souboru:** data ze zálohy se sloučí s tím, co v zařízení je. Nic se nesmaže a stejnou zálohu lze načíst opakovaně.
+- Hráč založený zvlášť na dvou zařízeních se spojí podle jména.
+- Na Android TV obvykle chybí aplikace pro výběr souboru, obnova tam nemusí být dostupná.
+
 ## Řešení problémů
 
 | Problém | Řešení |

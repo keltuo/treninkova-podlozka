@@ -5,6 +5,8 @@ import { MAX_LEVEL } from '../domain/xp.js';
 import { setVolume, setVoiceStyle, setVoiceIndex, setVoiceMode, say, VOICE_STYLES, sayDemo } from '../core/audio.js';
 import { listMats, getMat, setMatVariants } from '../config/mats.js';
 import { createMatView } from '../ui/MatView.js';
+import { exportBackup, importBackup, backupFileName, describeReport } from '../domain/backup.js';
+import { saveTextFile, pickTextFile } from '../core/files.js';
 import { LEVEL_NAMES } from '../domain/trainer.js';
 import { applyTheme } from '../ui/theme.js';
 
@@ -283,6 +285,28 @@ export default function parent(_p, { go }) {
     const pinHint = h('div', 'muted', 'PIN chrání nastavení pro rodiče. Když ho zapomenete, obnovíte ho na obrazovce PINu přes „Zapomněl jsem PIN“.');
     pinHint.style.fontSize = u(1.5);
     pData.append(changePin, pinHint);
+    // záloha a obnova: obnova nic nepřepisuje, data ze souboru se sloučí s tím, co v zařízení je
+    const bkRow = h('div', 'flex'); bkRow.style.cssText = `gap:${u(1.2)};flex-wrap:wrap`;
+    const bkMsg = h('div', 'muted', 'Záloha uloží hráče, historii a vlastní tréninky do souboru. Obnova je sloučí s daty v tomto zařízení, nic nesmaže.');
+    bkMsg.style.fontSize = u(1.5);
+    const say2 = (text, bad) => { bkMsg.textContent = text; bkMsg.style.color = bad ? '#FF6B6B' : 'var(--c-sun)'; };
+    const backup = btn('Zálohovat do souboru', 'btn', async () => {
+      try { const how = await saveTextFile(backupFileName(), await exportBackup()); say2(how === 'shared' ? 'Záloha je připravená, vyberte, kam ji uložit nebo poslat.' : 'Záloha je uložená ve stažených souborech.'); }
+      catch (e) { say2('Zálohu se nepodařilo uložit.', true); }
+    });
+    const restore = btn('Obnovit ze souboru', 'btn', async () => {
+      try {
+        const text = await pickTextFile();
+        if (text == null) return;
+        const report = await importBackup(text);
+        say2(`Hotovo · ${describeReport(report)}`);
+        await drawProfiles();
+        await drawCw();
+      } catch (e) { say2(e && e.message ? e.message : 'Soubor se nepodařilo načíst.', true); }
+    });
+    [backup, restore].forEach((b) => { b.style.cssText += `;min-height:${u(5)};font-size:${u(1.8)};border-radius:var(--r-sm)`; });
+    bkRow.append(backup, restore);
+    pData.append(bkRow, bkMsg);
     const wipe = btn(`${icon('warn')}Smazat všechna data`, 'btn', async () => {
       if (wipe.dataset.sure) { await storage.clear(); go('profiles', {}, { replace: true }); return; }
       wipe.dataset.sure = '1'; wipe.innerHTML = 'Opravdu? Stiskni znovu'; wipe.style.color = '#FF6B6B';
