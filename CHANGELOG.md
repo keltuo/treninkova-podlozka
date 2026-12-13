@@ -4,6 +4,8 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+## 1.4.0 – 2026-12-14
+
 ### Přidáno
 - Můj pokrok: klepnutím na kartu „Tento týden“ se otevře měsíční přehled s kalendářem, součty (tréninkové dny, tréninky, čas cviků) a detailem každého dne. Měsíci jde listovat.
 - Obrázková nápověda „Jak to funguje?“ nabízí 12 témat a 11 zvětšitelných snímků. Z výběru hráče se dostanete k návodům od prvního tréninku po instalaci do televize.
