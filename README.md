@@ -137,6 +137,16 @@ assets/         obrázky, hlasy a zvuky
 scripts/        generátory (hlasy, karty, podložky, ikony, snímky)
 ```
 
+### Vydání nové verze
+
+Číslo verze je jen v `package.json`; web ho ukazuje v Rodiče → O aplikaci a Android z něj odvozuje `versionName` i `versionCode`.
+
+```bash
+npm version 1.2.0 --no-git-tag-version   # zvýší verzi v package.json
+# v CHANGELOG.md přejmenovat „Nevydáno“ na číslo verze s datem, commit
+git tag v1.2.0 && git push origin master v1.2.0   # tag spustí sestavení APK a vydání na GitHubu
+```
+
 ### Přidání další podložky
 
 1. Zkopírujte [`src/config/mats/uniteam-90x60.json`](src/config/mats/uniteam-90x60.json) a změňte `id` a `name`.

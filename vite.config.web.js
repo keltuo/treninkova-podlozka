@@ -1,6 +1,7 @@
 // Build webové verze, která jde otevřít dvojklikem (file://) – bez serveru: jeden klasický skript místo ES modulů.
 import { defineConfig } from 'vite';
 import pwa from './vite.pwa.js';
+import { versionDefine } from './vite.version.js';
 
 const classicScript = () => ({
   name: 'classic-script',
@@ -13,6 +14,7 @@ const classicScript = () => ({
 
 export default defineConfig({
   base: './',
+  define: versionDefine(),
   publicDir: 'assets',
   plugins: [classicScript(), pwa()],
   build: {

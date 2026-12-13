@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+// Verze aplikace se bere z package.json (jediný zdroj pravdy, stejné číslo ukazuje web v O aplikaci).
+// versionCode = hlavní*10000 + vedlejší*100 + oprava, např. 1.1.0 -> 10100; s každou vyšší verzí roste.
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def appVersionParts = appVersion.tokenize('.-+').take(3).collect { it.toInteger() }
+def appVersionCode = appVersionParts[0] * 10000 + appVersionParts[1] * 100 + appVersionParts[2]
+
 android {
     namespace "cz.kufi.fotbal"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +13,8 @@ android {
         applicationId "cz.kufi.fotbal"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

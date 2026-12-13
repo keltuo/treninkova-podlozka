@@ -1,6 +1,7 @@
 import { h, btn, u, icon } from '../ui/dom.js';
 import { applyTheme } from '../ui/theme.js';
 import cardsData from '../content/cards.json';
+import { versionLabel } from '../core/version.js';
 
 // O aplikaci a licence: odkud co pochází (fotky, texty, loga, hlas, písmo, software). Rodiče → Data a zabezpečení.
 const SOURCES = [
@@ -26,7 +27,8 @@ export default function about(_p, { back }) {
   head.append(ttl, bk);
   const intro = h('div', 'muted', 'Bezplatná nekomerční aplikace pro trénink s fotbalovou podložkou. Všechna data zůstávají v zařízení, nic se nikam neodesílá. Autor: <b style="color:#fff">Jakub Uhlíř</b>.');
   intro.style.fontSize = u(1.7);
-  el.append(head, intro);
+  const ver = h('div', 'eyebrow'); ver.textContent = versionLabel(); // podle tohoto řádku se pozná, co je v zařízení nahrané
+  el.append(head, intro, ver);
 
   const grid = h('div', ''); grid.style.cssText = `display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:${u(1.2)}`;
   for (const [t, d] of SOURCES) {

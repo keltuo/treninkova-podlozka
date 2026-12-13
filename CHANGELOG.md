@@ -4,7 +4,10 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+Připravovaná verze 1.1.0.
+
 ### Přidáno
+- Číslo verze, datum sestavení a commit jsou vidět v Rodiče → O aplikaci. Verze webu i Android aplikace se bere z jednoho místa (`package.json`).
 - Obrazovka při tréninku, rozcvičce a během hry v zápasu nezhasne (v nabídce zápasu a na jeho výsledku se chová běžně). V prohlížeči se používá Screen Wake Lock, v Android aplikaci nativní plugin `KeepAwake`.
 - Hudba na pozadí tréninku: klidná smyčka `assets/audio/music/bg_main.wav`, kterou syntetizuje `scripts/make-music.mjs`.
 
