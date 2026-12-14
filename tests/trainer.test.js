@@ -96,12 +96,26 @@ describe('buildWorkout', () => {
   }));
 
   it('cviky z posledního tréninku se losují výrazně méně než nikdy necvičené', () => {
-    const last = ['sole-taps', 'toe-taps', 'drag-back'].filter((id) => allDrills().some((d) => d.id === id));
-    const probe = allDrills().filter((d) => d.foot === 'both' && d.level <= 2).slice(0, 4).map((d) => d.id);
-    const history = [{ date: Date.now() - 86400000, drills: probe.slice(0, 2).concat(last) }];
-    let recent = 0; let fresh = 0;
-    many(() => { const ids = buildWorkout(4, 3, full, 2, 'right', { history }).map((d) => d.id); recent += probe.slice(0, 2).filter((id) => ids.includes(id)).length; fresh += probe.slice(2).filter((id) => ids.includes(id)).length; });
-    expect(fresh).toBeGreaterThan(recent * 1.5);
+    // Dvě pevné skupiny cviků, které se nepřekrývají. V historii je vždy jen jedna z nich; druhá je „nikdy necvičená“.
+    // Čas i náhoda jsou pevné (jeden generátor pro všechny losy), takže výsledek je pokaždé stejný.
+    const A = ['sole-taps', 'forward-back']; const B = ['diag-both', 'drag-back'];
+    const now = 1e12; const rng = seeded(30665851); // se stejným semínkem původní podoba testu selhala
+    expect(A.filter((id) => B.includes(id))).toEqual([]);
+    const count = (recentIds) => {
+      const history = [{ date: now - 86400000, drills: recentIds }];
+      const hits = { A: 0, B: 0 };
+      many(() => {
+        const ids = buildWorkout(4, 3, full, 2, 'right', { history, rng, now }).map((d) => d.id);
+        hits.A += A.filter((id) => ids.includes(id)).length; hits.B += B.filter((id) => ids.includes(id)).length;
+      });
+      return hits;
+    };
+    const afterA = count(A); // včera se cvičila skupina A
+    const afterB = count(B); // a obráceně: včera skupina B
+    // všechny čtyři cviky jsou na plné podložce dostupné (jinak by test nic neříkal)
+    for (const n of [afterA.A, afterA.B, afterB.A, afterB.B]) expect(n).toBeGreaterThan(0);
+    expect(afterA.B, JSON.stringify(afterA)).toBeGreaterThan(afterA.A * 1.5);
+    expect(afterB.A, JSON.stringify(afterB)).toBeGreaterThan(afterB.B * 1.5);
   });
 
   it('váha podle historie: poslední trénink má pauzu, dlouho necvičené přednost', () => {
