@@ -7,6 +7,7 @@ import { setVolume, setVoiceStyle, setVoiceIndex, setVoiceMode } from './core/au
 import { settings } from './storage/index.js';
 import { setMatVariants } from './config/mats.js';
 import { checkOnStart } from './core/update.js';
+import { detectDevice } from './core/device.js';
 import profiles, { createProfileScreen } from './screens/profiles.js';
 import home from './screens/home.js';
 import player from './screens/player.js';
@@ -69,6 +70,7 @@ async function boot() {
     const shot = new URLSearchParams(location.search).get('shot');
     if (shot) { const m = await import('./dev/shots.js'); await m.run(shot); return; }
   }
+  detectDevice(); // televize má v ukázkách cviků jiné ovládání; výsledek je znám dřív, než se k nim hráč dostane
   go('intro');
   // nové vydání: tichá kontrola na pozadí až po startu, nejvýše jednou denně; výsledek se ukáže jen jako tečka u Rodičů
   setTimeout(() => { checkOnStart(); }, 4000);

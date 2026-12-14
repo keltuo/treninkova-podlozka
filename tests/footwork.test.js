@@ -526,7 +526,7 @@ describe('zapojení do přehrávače a do aplikace', () => {
     expect(player).toMatch(/function closeDemo\(\) \{\s*silence\(\);[^}]*clearInterval\(timer\);\s*demo.close\(\);/);
     expect(player).toContain('onBack(demo ? closeDemo : togglePauseMenu);');
     expect(player).toContain("if (!e.repeat) closeDemo();");
-    expect(player).toContain("if (!paused && !demo) setPaused(true);");
+    expect(player).toContain("if (!paused && !demo && !tvDemo()) setPaused(true);");
     expect(player).toContain("ctlBtn('✕ Zavřít', () => closeDemo(), pk, false);");
     expect(player).toContain("else if (demo && e.key.startsWith('Arrow')) e.preventDefault();");
     // zápis do historie a odměn dělá až výsledková obrazovka; ukázka se k ní nedostane jinudy než přes finish
@@ -548,5 +548,56 @@ describe('zapojení do přehrávače a do aplikace', () => {
   it('zdrojové video ani prototyp se do aplikace nedostanou', () => {
     const src = ['src/domain/footwork.js', 'src/ui/FootworkView.js', 'src/screens/player.js'].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
     expect(src).not.toMatch(/youtube|\.mp4|docs\/ukazky/i);
+  });
+});
+
+describe('televize: krokování ukázky třemi tlačítky', () => {
+  it('sousední krok jde dokola oběma směry, i z prvního na poslední', async () => {
+    const { stepNeighbor } = await import('../src/domain/footwork.js');
+    expect([0, 1, 2, 3].map((c) => stepNeighbor(c, 4, 1))).toEqual([1, 2, 3, 0]);
+    expect([0, 1, 2, 3].map((c) => stepNeighbor(c, 4, -1))).toEqual([3, 0, 1, 2]);
+    expect(stepNeighbor(-1, 4, 1)).toBe(0);  // nic ještě neběželo: vpřed = první krok
+    expect(stepNeighbor(-1, 4, -1)).toBe(3); // vzad = poslední
+    expect(stepNeighbor(0, 1, 1)).toBe(0);
+    expect(stepNeighbor(0, 1, -1)).toBe(0);
+    expect(stepNeighbor(9, 4, 1)).toBe(2);   // pořadové číslo z dalšího opakování
+    expect(stepNeighbor(0, 0, 1)).toBe(0);
+  });
+  it('začátek kroku respektuje různé délky kroků a sedí s tím, co ukázka v ten čas kreslí', async () => {
+    const { stepStart } = await import('../src/domain/footwork.js');
+    const fw = { beats: 7, steps: [{ dur: 1 }, { dur: 2.5 }, { dur: 0.5 }, { dur: 3 }] };
+    expect([0, 1, 2, 3].map((i) => stepStart(fw, i, 400))).toEqual([0, 400, 1400, 1600]);
+    for (let i = 0; i < 4; i++) expect(stepAt(fw, stepStart(fw, i, 400) + 0.01, 400).index).toBe(i);
+  });
+  it('přehrávač: tři tlačítka jen na televizi a jen v ukázce, OK nezavírá, držené OK se neopakuje', () => {
+    const src = fs.readFileSync('src/screens/player.js', 'utf8');
+    expect(src).toContain("const tvBack = tvBtn('Krok vzad', () => tvStep(-1));");
+    expect(src).toContain("const tvPlay = tvBtn('Stop', () => tvToggle());");
+    expect(src).toContain("const tvFwd = tvBtn('Krok vpřed', () => tvStep(1));");
+    expect(src).toContain("tvPlay.textContent = hold ? 'Start' : 'Stop';");
+    expect(src).toContain("const tvDemo = () => tv && !!(demo || peek) && phase === 'preview' && !paused;");
+    const keys = src.slice(src.indexOf('if (tvDemo()) { // televize v ukázce'), src.indexOf("if (demo && (e.key === 'Enter' || e.key === ' '))"));
+    expect(keys).toContain("if (!e.repeat) { if (at < 0) tvFocus(); else tvBtns[at].click(); }");
+    expect(keys).toContain("else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault();");
+    expect(keys).not.toMatch(/closeDemo|setPaused|demoSlow|demoReplay/); // OK ani šipky ukázku nezavřou, nezpomalí a nepustí znovu
+    expect(keys.trim().endsWith('return;\n    }')).toBe(true);           // běžné zkratky se v TV ukázce nepoužijí
+    // staré ovládání a hlasové tlačítko jsou na televizi v ukázce schované
+    expect(src).toContain("if (on) { ctl.style.display = 'none'; pk.style.display = 'none';");
+    expect(src).toContain("canSpeak() && !tvDemo() ? '' : 'none'");
+    // krok zastaví přehrávání a hlas čte nový krok (narrate se volá při změně kroku)
+    const st = src.slice(src.indexOf('function tvStep(dir) {'), src.indexOf('const tvFocus'));
+    expect(st).toContain('hold = true;');
+    expect(st).toContain('stepStart(fw, target, bm)');
+    // cviky bez práce nohou: po polích podložky, přeskoky po stranách
+    expect(st).toContain("const n = drillType(d) === 'jump' ? (d.sides || ['left', 'right']).length : Math.max(1, pat(d).length);");
+    // Zpět zůstává: z katalogu zavře, z pauzy vrátí do pauzy
+    expect(src).toContain('onBack(demo ? closeDemo : togglePauseMenu);');
+    expect(src).toContain('onBack(() => setPaused(true, true));');
+  });
+  it('televize se pozná z nativního doplňku při startu; telefon a web zůstávají u dotykového ovládání', () => {
+    const dev = fs.readFileSync('src/core/device.js', 'utf8');
+    expect(dev).toContain('tv = !!(i && i.tv);');
+    expect(fs.readFileSync('src/main.js', 'utf8')).toContain('detectDevice();');
+    expect(fs.readFileSync('src/screens/player.js', 'utf8')).toContain('const tv = isTv();');
   });
 });

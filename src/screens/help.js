@@ -23,7 +23,7 @@ export function helpSections() {
     ], 'home', 'play', 'Spusťte první trénink'],
     ['Na podložce', [
       'Sledujte zvýrazněné pole a šipku. Trenér podle cviku hlásí číslo pole, směr nebo stranu.',
-      'Chcete pomalejší ukázku? Během ukázky stiskněte šipku nahoru nebo klepněte na nápovědu dole.',
+      'Chcete pomalejší ukázku? Během ukázky stiskněte šipku nahoru nebo klepněte na nápovědu dole. V ukázce z katalogu a z pauzy má televize tři tlačítka: Krok vzad, Start/Stop a Krok vpřed.',
       'Mezi cviky je pauza na oddech. Na konci uvidíte počet hotových cviků, hvězdy a získané body XP.',
     ], 'player', 'ball', 'Kam s míčem a kam s nohou'],
     ['Pauza a hudba', [

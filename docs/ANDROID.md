@@ -81,4 +81,4 @@ cd X:\android
 
 ## Ovládání na televizi
 
-Aplikace je určená pro D‑pad: šipky mění výběr, OK potvrzuje a tlačítko Zpět se vrací. Při tréninku OK pozastaví a šipka nahoru zopakuje ukázku pomalu.
+Aplikace je určená pro D‑pad: šipky mění výběr, OK potvrzuje a tlačítko Zpět se vrací. Při tréninku OK pozastaví a šipka nahoru zopakuje ukázku pomalu. V ukázce cviku z katalogu, ze zápasu a z pauzy jsou na televizi tři tlačítka (Krok vzad, Start/Stop, Krok vpřed): šipky doleva a doprava mezi nimi přesouvají výběr, OK vybrané stiskne a Zpět ukázku opustí.

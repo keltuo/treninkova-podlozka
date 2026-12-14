@@ -6,7 +6,8 @@ import { REST_SEC, beatMs, TYPE_NAMES, drillType, weakFootOf, tempoLabel } from 
 import { patternFor, directionKey, zonePoint } from '../config/mats.js';
 import { createFootworkView } from '../ui/FootworkView.js';
 import { instructionKey, advancePreview } from '../domain/instructions.js';
-import { footworkFor, stepAt, nextStepTime, demoPlan } from '../domain/footwork.js';
+import { footworkFor, stepAt, nextStepTime, demoPlan, stepNeighbor, stepStart } from '../domain/footwork.js';
+import { isTv } from '../core/device.js';
 
 // Přehrávač tréninku: ukázka → 3-2-1-hraj → zóny v tempu → pauza → další cvik. OK = pauza, Back = nabídka ukončení.
 // V pauze jde tlačítkem „Ukaž mi cvik“ pustit ukázku právě běžícího cviku; trénink mezitím stojí a po návratu pokračuje, kde přestal.
@@ -114,7 +115,24 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   const voiceButton = ctlBtn('', toggleInstructions, foot);
   voiceButton.setAttribute('aria-label', 'Hlas v ukázce');
   voiceButton.setAttribute('aria-keyshortcuts', '0');
-  foot.append(pill, ctl, voiceButton, pk, hint);
+  // Televize: v ukázce cviku (z katalogu, ze zápasu i z pauzy) jsou jen tři tlačítka v řadě. Šipky doleva a doprava mezi nimi
+  // přesouvají výběr, OK vybrané tlačítko jednou stiskne a výběr na něm zůstane, Zpět ukázku opustí.
+  const tv = isTv();
+  const tvRow = h('div', 'flex items-center');
+  tvRow.style.cssText = `gap:${u(1.2)};display:none`;
+  const tvBtn = (label, fn) => {
+    const b = h('button', '', label); b.type = 'button'; b.tabIndex = 0;
+    const paint = (on) => { b.style.cssText = `min-height:${u(5.4)};min-width:${u(15)};padding:${u(0.6)} ${u(2)};border-radius:var(--r-btn);font-weight:800;font-size:${u(1.9)};white-space:nowrap;cursor:pointer;color:${on ? 'var(--on-acc)' : 'var(--c-chalk)'};border:2px solid ${on ? 'var(--c-sun)' : 'rgba(255,255,255,.22)'};background:${on ? 'linear-gradient(180deg,var(--acc-soft),var(--c-sun))' : 'rgba(255,255,255,.08)'};box-shadow:${on ? `0 0 ${u(1.6)} rgba(var(--acc-rgb),.55)` : 'none'};transform:${on ? 'scale(1.06)' : 'none'};outline:none`; };
+    paint(false); b.paintSel = paint;
+    b.addEventListener('focus', () => tvFocus(b)); // i fokus odjinud (dotyk, čtečka) přesune zvýraznění
+    b.addEventListener('click', (e) => { e.stopPropagation(); fn(); tvFocus(b); });
+    tvRow.append(b); return b;
+  };
+  const tvBack = tvBtn('Krok vzad', () => tvStep(-1));
+  const tvPlay = tvBtn('Stop', () => tvToggle());
+  const tvFwd = tvBtn('Krok vpřed', () => tvStep(1));
+  const tvBtns = [tvBack, tvPlay, tvFwd];
+  foot.append(pill, ctl, tvRow, voiceButton, pk, hint);
   foot.style.flexWrap = 'wrap';
   foot.style.gap = u(0.5);
 
@@ -224,7 +242,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   const canSpeak = () => getVoiceMode() === 'voice' && getVolume('voice') > 0;
   const guided = () => !!(demo || peek || slow || hold);
   function paintVoice() {
-    voiceButton.style.display = phase === 'preview' && guided() && canSpeak() ? '' : 'none';
+    voiceButton.style.display = phase === 'preview' && guided() && canSpeak() && !tvDemo() ? '' : 'none';
     const shortcut = window.innerWidth >= 1000 ? '0 · ' : '';
     voiceButton.textContent = shortcut + (muted ? 'Hlas vypnutý' : 'Hlas zapnutý');
     voiceButton.setAttribute('aria-pressed', String(!muted));
@@ -254,7 +272,45 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     setPill(fw && fwSerial >= 0 ? `${base} · krok ${(fwSerial % fw.steps.length) + 1}/${fw.steps.length}` : base, false);
     paintVoice();
     bHold.textContent = hold ? '↓ Hrát' : '↓ Stop';
+    tvPlay.textContent = hold ? 'Start' : 'Stop';
   };
+  // ---- televize: ukázka se třemi tlačítky ----
+  const tvDemo = () => tv && !!(demo || peek) && phase === 'preview' && !paused;
+  function tvToggle() { if (!tvDemo()) return; hold = !hold; if (hold) silence(); else if (!fw) narrate(); paintDemo(); }
+  // Zastaví ukázku a posune ji přesně o jeden krok vpřed nebo vzad, dokola (první ↔ poslední). Kroky práce nohou mají různé
+  // délky, proto se skáče na začátek kroku; cviky bez práce nohou se krokují po polích podložky v pořadí cviku.
+  function tvStep(dir) {
+    if (!tvDemo()) return;
+    const d = drill();
+    const { bm, passMs, passes } = previewPlan(d);
+    const pass = Math.min(passes - 1, Math.floor(t / passMs));
+    hold = true; afterSpeech = 0;
+    if (fw) {
+      const n = fw.steps.length;
+      const target = stepNeighbor(fwSerial < 0 ? -1 : fwSerial % n, n, dir);
+      t = pass * passMs + stepStart(fw, target, bm) + 0.01;
+      fwSerial = -1; // i stejný krok (cvik s jediným krokem) se znovu ukáže a přečte
+    } else {
+      // přeskoky střídají strany, ostatní cviky pole podložky v pořadí cviku
+      const n = drillType(d) === 'jump' ? (d.sides || ['left', 'right']).length : Math.max(1, pat(d).length);
+      const target = stepNeighbor(beat < 0 ? -1 : beat % n, n, dir);
+      t = pass * passMs + target * bm + 0.01;
+      beat = -1;
+    }
+    step(0);
+    paintDemo();
+  }
+  // Zvýraznění vybraného tlačítka se řídí vlastním výběrem, ne událostmi fokusu: ty v okně na pozadí nepřicházejí.
+  let tvSel = null;
+  function tvFocus(b = tvPlay) {
+    if (tvSel !== b) { tvSel = b; tvBtns.forEach((x) => x.paintSel(x === b)); }
+    if (document.activeElement !== b) b.focus({ preventScroll: true });
+  }
+  function paintTv() { // které ovládání je vidět
+    const on = tv && !!(demo || peek);
+    tvRow.style.display = on ? 'flex' : 'none';
+    if (on) { ctl.style.display = 'none'; pk.style.display = 'none'; hint.style.display = ''; hint.textContent = demo ? '← → vybrat · OK potvrdit · Zpět = zavřít' : '← → vybrat · OK potvrdit · Zpět = pauza'; }
+  }
   const fwActive = () => !!fw && phase === 'preview' && !paused;
   function demoSlow() { if (phase === 'preview' && !paused) enter('preview', true); }
   function demoReplay() { if (fwActive() || (demo && phase === 'preview')) enter('preview', true, false); }
@@ -293,7 +349,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
       // Trenér řekne název cviku a co má hráč dělat; slabší noha se připomene jen nakrátko
       if (!again) { say(`drill_${d.id}`, { kind: 'phrase' }); say(`task_${d.id}`, { kind: 'phrase' }); if (d.foot === weakFootOf(profile.hand)) sayGroup('weak'); }
       if (guided() && !loop) { stopVoice(); if (!fw) narrate(); }
-      paintDemo(); big.textContent = ''; setArc(1); if (!peek) setSeg(0);
+      paintDemo(); paintTv(); big.textContent = ''; setArc(1); if (!peek) setSeg(0);
     } else if (p === 'countdown') { setPill('Připrav se', false); task.textContent = ''; }
     else if (p === 'play') { setPill('Hraj!', true); }
     else if (p === 'rest') {
@@ -397,10 +453,11 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     pk.style.display = 'flex'; hint.style.display = window.innerWidth < 1000 ? 'none' : ''; // na telefonu nápověda ustoupí tlačítkům
     onBack(() => setPaused(true, true));
     enter('preview', true, false);
-    el.focus({ preventScroll: true });
+    if (tv) tvFocus(); else el.focus({ preventScroll: true });
   }
   function endPeek() {
     const s = peek; peek = null;
+    tvRow.style.display = 'none';
     fwView.hide(); mat.reset();
     ({ phase, t, beat, cdLast, curPass, wf, slow, fw, fwSerial, fwZone, hold } = s);
     setPill(s.pill.text, s.pill.strong); task.textContent = s.task; big.textContent = s.big; arc.setAttribute('stroke-dashoffset', s.arc);
@@ -460,6 +517,14 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   // OK (Enter) mimo tlačítka = pauza; ovladač nemá žádný fokusovaný prvek, ale tělo reaguje
   el.tabIndex = 0;
   el.addEventListener('keydown', (e) => {
+    if (tvDemo()) { // televize v ukázce: šipky jen přesouvají výběr mezi třemi tlačítky, OK stiskne vybrané (držené OK se neopakuje)
+      const at = tvBtns.indexOf(tvSel && tvBtns.includes(document.activeElement) ? document.activeElement : tvSel);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); tvFocus(tvBtns[Math.max(0, Math.min(2, (at < 0 ? 1 : at) + (e.key === 'ArrowLeft' ? -1 : 1)))]); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault();
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) { if (at < 0) tvFocus(); else tvBtns[at].click(); } }
+      else if (e.key === '0' && canSpeak()) { e.preventDefault(); if (!e.repeat) toggleInstructions(); }
+      return;
+    }
     if (demo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) closeDemo(); } // držené OK z katalogu ukázku hned nezavře
     else if ((e.key === 'Enter' || e.key === ' ') && !paused) { e.preventDefault(); setPaused(true); }
     else if (e.key === '0' && !paused && phase === 'preview' && guided() && canSpeak()) {
@@ -473,8 +538,8 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     else if (demo && e.key.startsWith('Arrow')) e.preventDefault(); // šipky nesmí přesunout fokus na katalog pod ukázkou
   });
   hint.style.cursor = 'pointer';
-  hint.addEventListener('click', (e) => { if (phase === 'preview' && !paused) { e.stopPropagation(); enter('preview', true); } });
-  el.addEventListener('click', () => { if (!paused && !demo) setPaused(true); }); // v ukázce z katalogu klepnutí nic nezavírá, k tomu je tlačítko
+  hint.addEventListener('click', (e) => { if (phase === 'preview' && !paused && !tvDemo()) { e.stopPropagation(); enter('preview', true); } });
+  el.addEventListener('click', () => { if (!paused && !demo && !tvDemo()) setPaused(true); }); // v ukázce z katalogu klepnutí nic nezavírá, k tomu je tlačítko
 
   onBack(demo ? closeDemo : togglePauseMenu);
   const timer = setInterval(() => {
@@ -486,6 +551,6 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     if (window.innerWidth < 1000) hint.style.display = 'none'; // na telefonu nápověda ustoupí tlačítkům
     enter('preview', true, false);
   } else { playMusic('bg_main'); enter('preview'); }
-  setTimeout(() => el.focus({ preventScroll: true }), 0);
+  setTimeout(() => { if (tv && demo) tvFocus(); else el.focus({ preventScroll: true }); }, 0);
   return el;
 }

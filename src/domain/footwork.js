@@ -323,3 +323,20 @@ export function nextStepTime(fw, tMs, beatMs, limitMs = Infinity, fromMs = 0) {
   const end = stepAt(fw, tMs, beatMs).end;
   return end >= limitMs - 1e-6 ? fromMs : end;
 }
+
+/**
+ * Krokování ukázky ovladačem (televize): index sousedního kroku dokola, z prvního zpět na poslední a z posledního na první.
+ * cur = právě ukázaný krok (-1 = ještě žádný: vpřed začne prvním, vzad posledním), n = počet kroků, dir = +1 / -1.
+ */
+export function stepNeighbor(cur, n, dir) {
+  if (!(n > 0)) return 0;
+  const from = cur < 0 ? (dir > 0 ? -1 : 0) : cur % n;
+  return (((from + dir) % n) + n) % n;
+}
+
+/** Začátek kroku s daným indexem uvnitř jednoho opakování vzoru (ms); kroky mají různé délky (dur v úderech). */
+export function stepStart(fw, index, beatMs) {
+  let beats = 0;
+  for (let i = 0; i < index && i < fw.steps.length; i++) beats += fw.steps[i].dur;
+  return beats * beatMs;
+}
