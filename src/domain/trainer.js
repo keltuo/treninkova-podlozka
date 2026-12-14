@@ -33,6 +33,28 @@ export function recencyWeight(id, history = [], now = Date.now()) {
 }
 
 /**
+ * Pořadí vylosovaných jednotek: od nejlehčí úrovně po nejtěžší; uvnitř úrovně zůstává pořadí z losu, jen se
+ * přeskoky a krokové cviky prokládají cviky s míčem. Dva takové cviky po sobě zůstanou jen tehdy, když na dané
+ * úrovni už žádný cvik s míčem nezbývá.
+ */
+export function arrange(units) {
+  const out = [];
+  const levels = [...new Set(units.map((x) => x[0].level))].sort((a, b) => a - b);
+  for (const level of levels) {
+    const ball = units.filter((x) => x[0].level === level && typeOf(x[0]) === 'ball');
+    const other = units.filter((x) => x[0].level === level && typeOf(x[0]) !== 'ball');
+    while (ball.length || other.length) {
+      const last = out[out.length - 1];
+      const lastOther = !!last && typeOf(last[0]) !== 'ball';
+      // po přeskoku nebo kroku míč; trénink začíná míčem; jinak se přeskoky berou hned, aby je míč stihl oddělit
+      const takeBall = ball.length && (lastOther || !last || !other.length);
+      out.push(takeBall ? ball.shift() : other.shift());
+    }
+  }
+  return out;
+}
+
+/**
  * Sestaví trénink. Los zůstává, ale má řád:
  *  - cviky na jednu nohu chodí vždy v páru (nejdřív silnější noha, hned potom slabší), takže obě nohy mají stejně;
  *  - delší trénink má aspoň jeden pár na obě nohy a aspoň jeden přeskok nebo krokový cvik (když je úroveň a podložka nabízejí);
@@ -74,26 +96,22 @@ export function buildWorkout(minutes, playerLevel = 1, mat, difficulty = 'auto',
 
   const picked = [];
   let total = 0; let count = 0;
-  const singles = order.filter((unit) => unit.length === 1);
-  let i = 0; let guard = 0;
-  while (total < target && count < MAX_DRILLS && guard++ < 200) {
-    let unit = order[i % order.length]; i++;
-    if (unit.length === 2) {
-      // pár se bere jen celý: když na druhý cvik nezbývá čas nebo místo, vezme se místo něj samostatný cvik
-      const fits = count + 2 <= MAX_DRILLS && total + slotSec(unit[0]) < target;
-      if (!fits) { if (!singles.length) break; unit = singles[(i + guard) % singles.length]; }
-    }
+  const used = new Set();
+  // další jednotka z váženého pořadí, která se ještě nepoužila; opakovat se smí, až když dojdou všechny vhodné
+  const take = (ok) => {
+    let unit = order.find((x) => !used.has(x) && ok(x));
+    if (!unit) { order.filter(ok).forEach((x) => used.delete(x)); unit = order.find(ok); }
+    if (unit) used.add(unit);
+    return unit;
+  };
+  while (total < target && count < MAX_DRILLS) {
+    // pár se bere jen celý: když na druhý cvik nezbývá čas nebo místo, vezme se samostatný cvik
+    const unit = take((x) => x.length === 1 || (count + 2 <= MAX_DRILLS && total + slotSec(x[0]) < target));
+    if (!unit) break;
     picked.push(unit);
     unit.forEach((d) => { total += slotSec(d); count++; });
   }
-
-  // od nejlehčího po nejtěžší (uvnitř úrovně zůstává pořadí z losu); přeskoky a kroky ne hned po sobě
-  const sorted = picked.map((unit, n) => ({ unit, n })).sort((x, y) => x.unit[0].level - y.unit[0].level || x.n - y.n).map((x) => x.unit);
-  for (let k = 1; k < sorted.length; k++) {
-    if (typeOf(sorted[k][0]) === 'ball' || typeOf(sorted[k - 1][0]) === 'ball') continue;
-    const j = sorted.findIndex((unit, x) => x > k && unit[0].level === sorted[k][0].level && typeOf(unit[0]) === 'ball');
-    if (j > 0) [sorted[k], sorted[j]] = [sorted[j], sorted[k]];
-  }
+  const sorted = arrange(picked);
   return sorted.flat();
 }
 

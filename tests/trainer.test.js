@@ -54,10 +54,40 @@ describe('buildWorkout', () => {
     }
   }));
 
-  it('delší trénink má přeskok nebo krokový cvik a nikdy dva hned po sobě na stejné úrovni s míčem k dispozici', () => many(() => {
-    const w = buildWorkout(8, 8, full, 'auto', 'right');
-    expect(w.some((d) => (d.type || 'ball') !== 'ball')).toBe(true);
+  const seeded = (seed) => { let x = seed; return () => { x = (x * 16807) % 2147483647; return x / 2147483647; }; };
+  const isOther = (d) => (d.type || 'ball') !== 'ball';
+
+  it('delší trénink má přeskok nebo krokový cvik', () => many(() => {
+    expect(buildWorkout(8, 8, full, 'auto', 'right').some(isOther)).toBe(true);
   }));
+
+  it('přeskoky a kroky nejdou po sobě, dokud je na stejné úrovni čím je oddělit', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      for (const [min, diff] of [[4, 2], [6, 'auto'], [10, 'auto']]) {
+        const w = buildWorkout(min, 12, full, diff, 'right', { rng: seeded(seed), now: 1e12 });
+        w.forEach((d, i) => {
+          if (i === 0 || !isOther(d) || !isOther(w[i - 1])) return;
+          // výjimka: za tímto cvikem už na jeho úrovni žádný cvik s míčem není
+          expect(w.slice(i + 1).some((x) => x.level === d.level && !isOther(x)), `seed ${seed}: ${w.map((x) => x.id).join(', ')}`).toBe(false);
+        });
+      }
+    }
+  });
+
+  it('cvik se v tréninku neopakuje, dokud je z čeho brát', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      for (const [min, lvl, diff] of [[4, 1, 1], [4, 1, 'auto'], [8, 5, 'auto'], [10, 12, 'auto'], [3, 3, 2]]) {
+        const ids = buildWorkout(min, lvl, full, diff, 'right', { rng: seeded(seed), now: 1e12 }).map((d) => d.id);
+        expect(new Set(ids).size, `seed ${seed}: ${ids.join(', ')}`).toBe(ids.length);
+      }
+    }
+  });
+
+  it('když cviky dojdou (malá podložka, dlouhý trénink), trénink se přesto naplní', () => {
+    const w = buildWorkout(12, 12, dots, 'auto', 'right', { rng: seeded(3) });
+    expect(planned(w)).toBeGreaterThanOrEqual(12 * 60);
+    expect(w.filter((d) => d.foot === 'left').length).toBe(w.filter((d) => d.foot === 'right').length);
+  });
 
   it('jde od nejlehčího po nejtěžší a končí nejtěžším cvikem', () => many(() => {
     const w = buildWorkout(10, 12, full, 'auto', 'right');
