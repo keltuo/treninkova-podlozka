@@ -4,8 +4,13 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+## 1.6.1 – 2026-12-14
+
 ### Změněno
 - Aktualizace: po potvrzení stažení aplikace poradí, co dělat, když se stahování nespustí.
+
+### Opraveno
+- Vydávání: verze 1.6.0 se na GitHubu nevytvořila, protože postup nepřečetl otisk podpisu z nové verze nástroje apksigner. Verze 1.6.1 je tak první vydání s aktualizacemi v Rodičích.
 
 ## 1.6.0 – 2026-12-14
 
