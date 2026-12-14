@@ -9,6 +9,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 - Ukázku práce nohou jde pustit pomalu, znovu, zastavit a krokovat: tlačítky na obrazovce nebo šipkami na ovladači (↑ pomalu, ← znovu, ↓ stop/hrát, → krok). OK zůstává pauza tréninku. Ostatní cviky mají dosavadní ukázku.
 
 - Tlačítko „Ukaž mi cvik“ v pauze: kdykoli během tréninku jde znovu pustit ukázku právě běžícího cviku, i pomalu a po krocích. Trénink mezitím stojí; Zpět do pauzy nebo Pokračovat naváže na stejném cviku se stejným zbývajícím časem.
+- Tlačítko „Vyzkoušet cvik“ v katalogu cviků: pod každým dostupným cvikem otevře jeho ukázku hned, i bez vybraných cviků, a výběr nemění. Ukázka běží dokola bez časového limitu, jde zpomalit a pustit znovu, u cviků s prací nohou i zastavit a krokovat. Nespouští rozcvičku, odpočet ani trénink a nic nezapisuje do historie, statistik a odměn. Zavřít, OK i Zpět vrátí katalog na stejné místo se stejným filtrem a výběrem.
 
 ### Opraveno
 - Podložky bez čísel (Barevné puky, CitySports): hlas u cviků se směrem hlásil vždy „šikmo vpravo dozadu“, protože aplikace neznala polohu jejich zón. Teď hlásí skutečný směr a správně určuje i pracovní nohu.

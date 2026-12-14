@@ -489,7 +489,7 @@ describe('zapojení do přehrávače a do aplikace', () => {
     expect(show).not.toMatch(/say\(|sayGroup\(|done\+\+|finish\(/);
     expect(player).toContain('if (!peek) said = { almost: false, praise: 0, next: false };');
     expect(player).toContain('if (!peek) setSeg(0);');
-    expect(player).toContain("if (peek) { if (t >= pvMs) enter('preview', true, slow); }");
+    expect(player).toContain("if (peek || demo) { if (t >= pvMs) enter('preview', true, slow); }");
     // každá cesta ven (OK, Zpět, dotyk, odchod na pozadí, Pokračovat) jde přes setPaused, které stav nejdřív vrátí
     const sp = player.slice(player.indexOf('function setPaused('), player.indexOf('function togglePauseMenu'));
     expect(sp.indexOf('if (peek) endPeek();')).toBeGreaterThan(0);
@@ -500,6 +500,39 @@ describe('zapojení do přehrávače a do aplikace', () => {
     // hotové cviky se počítají jen na jednom místě, při vstupu do odpočinku
     expect(player.match(/done\+\+/g)).toHaveLength(1);
   });
+  it('„Vyzkoušet cvik“ v katalogu: jen ukázka dokola, bez tréninku, zápisu a změny výběru', () => {
+    const cat = fs.readFileSync('src/screens/drills.js', 'utf8');
+    // tlačítko je vedle karty (karta sama je tlačítko výběru), jen u dostupných cviků, a výběr nemění
+    const fill = cat.slice(cat.indexOf('function fillGrid()'), cat.indexOf('if (!grid.children.length)'));
+    expect(fill).toContain("if (ok) {\n            const t = btn(`${icon('play')}Vyzkoušet cvik`, 'btn', () => openDemo(d, t));");
+    expect(fill).toContain('cell.append(c);');
+    expect(fill).toContain('cell.append(t);');
+    expect(fill).not.toContain('c.append(t)');
+    const open = cat.slice(cat.indexOf('function openDemo('), cat.indexOf('const focusFirst'));
+    expect(open).not.toMatch(/sel\.(add|delete|clear)|launch\(|go\('|settings\.save/);
+    expect(open).toContain('workout: [d]');
+    expect(open).toContain('demo: { close }');
+    // katalog zůstane v paměti: po zavření se vrátí posun, tlačítko Zpět i fokus na stejné tlačítko
+    expect(open).toContain('const scroll = body.scrollTop;');
+    expect(open).toContain('body.scrollTop = scroll;');
+    expect(open).toContain('onBack(goBack);');
+    expect(open).toContain('(trigger.isConnected ? trigger : startBtn).focus({ preventScroll: true });');
+    expect(open).toContain("head.style.display = 'none'; body.style.display = 'none';");
+    expect(open).toContain('setAwake(true);');
+    expect(open).toContain('setAwake(false);');
+    // přehrávač v režimu ukázky: bez hlasu a hudby, bez odpočtu a výsledku, OK i Zpět zavírají
+    expect(player).toContain("} else { playMusic('bg_main'); enter('preview'); }");
+    expect(player).toContain("if (!demo) document.addEventListener('visibilitychange', onHide);");
+    expect(player).toContain('function closeDemo() { clearInterval(timer); demo.close(); }');
+    expect(player).toContain('onBack(demo ? closeDemo : togglePauseMenu);');
+    expect(player).toContain("if (!e.repeat) closeDemo();");
+    expect(player).toContain("if (!paused && !demo) setPaused(true);");
+    expect(player).toContain("ctlBtn('✕ Zavřít', () => closeDemo(), pk, false);");
+    expect(player).toContain("else if (demo && e.key.startsWith('Arrow')) e.preventDefault();");
+    // zápis do historie a odměn dělá až výsledková obrazovka; ukázka se k ní nedostane jinudy než přes finish
+    expect(player.match(/go\('result'/g)).toHaveLength(1);
+    expect(player.match(/finish\(/g).length).toBe(3); // definice, konec posledního cviku, „Ukončit“ v pauze
+  });
   it('práce nohou běží jen v ukázce; samotné cvičení, odpočet a hlas zůstávají na původním kódu', () => {
     expect(player).toMatch(/fw = p === 'preview' \? footworkFor\(/);
     expect(player).toContain('slow, wholeCycle: !!fw,'); // pomalá ukázka práce nohou se nesmí useknout
@@ -508,7 +541,8 @@ describe('zapojení do přehrávače a do aplikace', () => {
     expect(player).toContain('const n = 3 - Math.floor(t / 1000);');
   });
   it('ovladač: šipky řídí ukázku jen při práci nohou, OK zůstává pauza tréninku', () => {
-    for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight']) expect(player).toMatch(new RegExp(`fwActive\\(\\) && e\\.key === '${key}'`));
+    for (const key of ['ArrowDown', 'ArrowRight']) expect(player).toMatch(new RegExp(`fwActive\\(\\) && e\\.key === '${key}'`));
+    expect(player).toContain("(fwActive() || demo) && e.key === 'ArrowLeft'"); // „Znovu“ jde v ukázce z katalogu i bez práce nohou
     expect(player).toMatch(/\(e\.key === 'Enter' \|\| e\.key === ' '\) && !paused\) \{ e\.preventDefault\(\); setPaused\(true\); \}/);
   });
   it('zdrojové video ani prototyp se do aplikace nedostanou', () => {

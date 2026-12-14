@@ -5,9 +5,13 @@ import { patternFor, getMat } from '../config/mats.js';
 import { settings } from '../storage/index.js';
 import { launch } from '../domain/extras.js';
 import { drillDiagram } from '../ui/DrillDiagram.js';
+import { setAwake } from '../core/wake.js';
+import player from './player.js';
 
 // Výběr cviků ve dvou krocích: 1) dlaždice úrovní (Začátečník … Expert, s doporučením pro hráče),
 // 2) cviky jedné úrovně s filtry a šipkami na sousední úrovně. Výběr se drží napříč úrovněmi; dole „Spustit“.
+// Pod každým dostupným cvikem je „Vyzkoušet cvik“: ukázka se otevře přes katalog (ten zůstane v paměti i s výběrem,
+// filtrem a posunem), běží dokola bez tréninku a po zavření se fokus vrátí na stejné tlačítko.
 const FILTERS = [
   ['all', 'Vše'], ['ball', 'Míč'], ['jump', 'Přeskoky'], ['step', 'Kroky'], ['left', 'Levá noha'], ['right', 'Pravá noha'],
 ];
@@ -61,6 +65,24 @@ export default function drillsScreen({ profileId }, { go, back, onBack }) {
     };
     function goBack() { if (view) showLevels(); else back(); }
     onBack(goBack);
+
+    // ---- ukázka jednoho cviku přes katalog; výběr se nemění, nic se nezapisuje ----
+    let demoEl = null;
+    function openDemo(d, trigger) {
+      if (demoEl) return;
+      const scroll = body.scrollTop;
+      const close = () => {
+        if (!demoEl) return;
+        demoEl.remove(); demoEl = null; setAwake(false);
+        head.style.display = ''; body.style.display = ''; body.scrollTop = scroll;
+        onBack(goBack);
+        (trigger.isConnected ? trigger : startBtn).focus({ preventScroll: true });
+      };
+      demoEl = player({ profile: p, workout: [d], mat, tempoMul: tempoFor(s, profileLevel(p).level), demo: { close } }, { go, onBack });
+      head.style.display = 'none'; body.style.display = 'none'; // katalog pod ukázkou nesmí jít ovládat ani dostat fokus
+      el.append(demoEl); setAwake(true);
+      demoEl.focus({ preventScroll: true });
+    }
 
     const focusFirst = () => (body.querySelector('[data-autofocus]') || body.querySelector('[data-focusable]') || startBtn).focus();
 
@@ -148,7 +170,18 @@ export default function drillsScreen({ profileId }, { go, back, onBack }) {
             refresh();
           };
           paint();
-          grid.append(c);
+          // karta sama je tlačítko výběru, proto je „Vyzkoušet cvik“ vedle ní (ne uvnitř) a výběr nemění
+          const cell = h('div', '');
+          cell.style.cssText = `display:flex;flex-direction:column;gap:${u(0.5)};min-width:0`;
+          c.style.flex = '1';
+          cell.append(c);
+          if (ok) {
+            const t = btn(`${icon('play')}Vyzkoušet cvik`, 'btn', () => openDemo(d, t));
+            t.style.cssText += `;min-height:max(34px, ${u(3.8)});min-width:0;width:100%;font-size:${u(1.4)};padding:0 ${u(1)}`;
+            t.setAttribute('aria-label', `Vyzkoušet cvik ${d.name}`);
+            cell.append(t);
+          }
+          grid.append(cell);
         });
         if (!grid.children.length) grid.append(h('div', 'muted', 'Tady nic není. Zkus jiný filtr.'));
       }
