@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Změněno
+- Aktualizace: po potvrzení stažení aplikace poradí, co dělat, když se stahování nespustí.
+
 ## 1.6.0 – 2026-12-14
 
 ### Přidáno

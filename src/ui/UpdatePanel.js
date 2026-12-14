@@ -60,7 +60,7 @@ export function updatePanel({ panel, row, seg, backupNow, s }) {
         const r2 = h('div', 'flex'); r2.style.cssText = `gap:${u(1.2)};flex-wrap:wrap`;
         r2.append(
           small(btn('Nejdřív zálohovat', 'btn', async () => { await backupNow((t, bad) => { note = [t, bad]; }); draw('Stáhnout a nainstalovat'); })),
-          small(btn(`${icon('check')}Stáhnout a nainstalovat`, 'btn-primary', () => { confirming = false; openExternal(st.release.apkUrl); note = ['Stahování převzal prohlížeč. Po stažení soubor otevřete a instalaci potvrďte.', false]; draw(); })),
+          small(btn(`${icon('check')}Stáhnout a nainstalovat`, 'btn-primary', () => { confirming = false; openExternal(st.release.apkUrl); note = ['Stažení jsme předali prohlížeči. Po stažení soubor otevřete a instalaci potvrďte. Pokud se nic nespustilo, zkuste to znovu nebo si v prohlížeči otevřete stránku vydání na GitHubu.', false]; draw(); })),
           small(btn('Zrušit', 'btn', () => { confirming = false; draw('Stáhnout aktualizaci'); })),
         );
         box.append(r2); body.append(box);
