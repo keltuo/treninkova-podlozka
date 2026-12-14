@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Opraveno
+- Ovladač na obrazovce Domů: z Tréninku šipka dolů vede na kartu Tento týden (dřív skočila na Karty), z ní nahoru zpět na Trénink, doprava na Výzvu dne a z Výzvy dne doleva zpět na Tento týden.
+
 ## 1.6.1 – 2026-12-14
 
 ### Změněno

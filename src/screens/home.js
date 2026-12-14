@@ -5,6 +5,8 @@ import { settings } from '../storage/index.js';
 import { say, sayGroup, sfx, stopVoice } from '../core/audio.js';
 import { getMat } from '../config/mats.js';
 import { applyTheme, getTeam, teamLogo } from '../ui/theme.js';
+import { candidates, focusEl } from '../core/focus.js';
+import { preferNext } from '../core/focusPrefer.js';
 import { nextXpReward } from '../domain/rewards.js';
 import { weekOf, WEEK_GOAL, weekGoalLabel, challengeOf, challengeDone, completeChallenge, CHALLENGE_XP, launch, challengeSeconds, challengeTimerAt, clock } from '../domain/extras.js';
 
@@ -155,6 +157,14 @@ export default function home({ profileId }, { go, back, onBack }) {
     sw.style.cssText += `;position:absolute;top:${u(2.6)};left:${u(3)};min-height:${u(5)};min-width:0;font-size:${u(1.8)};padding:0 ${u(2.2)}`;
 
     el.append(sw, top, start, mid2, row, hist);
+    // Ovladač: z Tréninku dolů na kartu týdne (ne na dlaždici pod středem), z ní zpět nahoru na Trénink
+    // a mezi kartou týdne a Výzvou dne vodorovně; z Výzvy dne nahoru taky na Trénink (obecně by skočila na kartu týdne). Ostatní směry (dolní řada, Hráči) řeší obecné hledání.
+    const prefer = [[start, 'ArrowDown', wk], [wk, 'ArrowUp', start], [wk, 'ArrowRight', ch], [ch, 'ArrowLeft', wk], [ch, 'ArrowUp', start]];
+    el.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented) return;
+      const to = preferNext(prefer, document.activeElement, e.key, candidates());
+      if (to) { e.preventDefault(); focusEl(to); }
+    });
     start.focus();
   })();
   return el;
