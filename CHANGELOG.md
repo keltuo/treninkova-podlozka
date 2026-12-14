@@ -4,6 +4,8 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+## 1.6.0 – 2026-12-14
+
 ### Přidáno
 - Aktualizace v Rodičích: aplikace se nejvýše jednou denně zeptá GitHubu, jestli vyšlo novější stabilní vydání. Na výběru hráčů se ukáže jen tečka u tlačítka Rodiče, podrobnosti (běžící a nová verze, stručné novinky) jsou až za PINem. Trénink tím nic neruší a bez připojení aplikace funguje dál. Kontrolu jde pustit ručně nebo vypnout, připomenutí odložit o tři dny.
 - Android telefon a tablet: po potvrzení rodičem se oficiální APK stáhne v prohlížeči a instalaci potvrdí Android; předtím se nabídne záloha. Nabídne se jen stabilní vydání se stejným balíčkem a podpisem a vyšší verzí, jinak aplikace vysvětlí proč ne a nikdy neradí odinstalovat.
