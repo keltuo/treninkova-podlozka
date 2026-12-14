@@ -11,8 +11,16 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 - Tlačítko „Ukaž mi cvik“ v pauze: kdykoli během tréninku jde znovu pustit ukázku právě běžícího cviku, i pomalu a po krocích. Trénink mezitím stojí; Zpět do pauzy nebo Pokračovat naváže na stejném cviku se stejným zbývajícím časem.
 - Tlačítko „Vyzkoušet cvik“ v katalogu cviků: pod každým dostupným cvikem otevře jeho ukázku hned, i bez vybraných cviků, a výběr nemění. Ukázka běží dokola bez časového limitu, jde zpomalit a pustit znovu, u cviků s prací nohou i zastavit a krokovat. Nespouští rozcvičku, odpočet ani trénink a nic nezapisuje do historie, statistik a odměn. Zavřít, OK i Zpět vrátí katalog na stejné místo se stejným filtrem a výběrem.
+- Zápas má před každou částí úvod: kdo hraje, co se bude dít, jak se boduje, kdo potvrzuje výsledek a kam vrátit míč. U cviku na čas je popis, vysvětlení jednoho opakování, osobní rekord a „Vyzkoušet cvik“ s animací a hlasem trenéra. V Kombinaci se nejdřív vysvětlí Kola a cvik se ukáže až před časovou částí.
+- Zápas: po „Jsem připraven“ běží 5 sekund přípravy s hlasovým odpočtem; čas kola (8 s) i cviku (30 s) se měří až po startu.
+- Zápas: volba „Potvrzuju si sám“ nebo „Mám rozhodčího“. Bez rozhodčího se v Kolech hodnotí jen přesnost (trefa 2 body, bez limitu), s rozhodčím a ve dvou jsou body za rychlost. Ve dvou mají oba hráči stejná čísla i stejný cvik.
+- Zápas: pauza tlačítkem Zpět a při odchodu aplikace na pozadí (čas stojí), ukončení zápasu se potvrzuje. Výsledek ukazuje části zvlášť: zásahy a úspěšnost v Kolech, opakování a porovnání s rekordem u cviku. „Odveta“ zopakuje stejné zadání.
 
 ### Opraveno
+- Zápas: opakovaný nebo držený stisk OK už nepřipíše body (dřív šlo hned po startu získat +3), tlačítka reagují až chvíli po zavolání čísla.
+- Zápas: karta po výsledku už nepřekryje novou nabídku, když hráč hned zvolí další hru; ukáže se před odchodem z výsledku. XP, rekord a karta se za zápas připíšou jen jednou.
+- Nákres cviku na podložkách bez čísel (Barevné puky, CitySports) ukazoval jen míč bez šipek; teď bere polohy zón stejně jako velká podložka.
+- Zápas: úvodní obrazovka před částí se vejde na telefon na šířku i na televizi (dřív byl oříznutý nadpis a tlačítko).
 - Podložky bez čísel (Barevné puky, CitySports): hlas u cviků se směrem hlásil vždy „šikmo vpravo dozadu“, protože aplikace neznala polohu jejich zón. Teď hlásí skutečný směr a správně určuje i pracovní nohu.
 - Barevné puky: Šikmo vpravo a Šikmo střídavě míří do zóny 4 vpravo vpředu. Dřív šly do zóny 5, která leží skoro vodorovně vpravo.
 

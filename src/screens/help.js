@@ -47,9 +47,9 @@ export function helpSections() {
       'Zvolte Spustit pro okamžitý trénink nebo Uložit. Uloženou sestavu najdete doma pod tlačítkem Moje.',
     ], 'drills', 'grid', 'Sestavte si vlastní trénink'],
     ['Zápas', [
-      'Otevřete Zápas. V režimu Kola trefujte míčem čísla, která trenér hlásí. Po každém pokusu potvrďte výsledek.',
-      'V režimu Na čas počítejte opakování jednoho cviku po dobu 30 sekund. Kombinace spojí oba režimy.',
-      'Zvolte Hraju sám nebo vyberte dalšího hráče. Pro hru ve dvou musí mít každý svůj profil.',
+      'Otevřete Zápas a vyberte Kola, Na čas nebo Kombinaci. Před každou částí uvidíte úkol a bodování; po volbě Jsem připraven běží 5 sekund přípravy.',
+      'V Kolech trefujte čísla, která trenér hlásí. S rozhodčím jsou body za rychlost, bez něj se hodnotí jen přesnost. Na čas se 30 sekund počítají opakování cviku.',
+      'Zvolte Hraju sám nebo dalšího hráče s vlastním profilem; oba dostanou stejná čísla i cvik. Tlačítko Zpět zápas pozastaví, Odveta zopakuje stejné zadání.',
     ], 'match', 'swords', 'Zahrajte si sami nebo ve dvou'],
     ['Karty a odměny', [
       `Po tréninku můžete získat kartu fotbalisty. V nabídce Karty je album pro ${cardsData.length} hráčů.`,

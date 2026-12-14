@@ -1,5 +1,5 @@
 // Miniatura podložky s nákresem cviku: šipky ukazují, kudy míč (plná čára), nohy (čárkovaně) nebo přeskok (oblouk) jdou.
-import { patternFor } from '../config/mats.js';
+import { patternFor, zonePoint as matZonePoint } from '../config/mats.js';
 import { ballInner } from './BallSvg.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -11,12 +11,12 @@ const s = (tag, attrs = {}, parent) => {
 };
 let n = 0;
 
-/** Střed zóny na podložce (střed čísla, zóna 1 = míč). */
+/** Střed zóny na podložce: stejné pravidlo jako velká podložka a hlasové směry (i podložky bez čísel: puky, CitySports). */
 function zonePoint(mat, id) {
-  const b = (mat.badges || []).find((x) => x.zone === id);
+  const p = matZonePoint(mat, id);
+  if (id === 1) return p;
   // okrajová čísla posunout dovnitř, ať se čtverečky neořezávají
-  if (b) return { x: Math.min(Math.max(b.x + b.w / 2, 12.5), mat.viewBox[0] - 12.5), y: b.y + b.h / 2 };
-  return { x: mat.ball.x, y: mat.ball.y };
+  return { x: Math.min(Math.max(p.x, 12.5), mat.viewBox[0] - 12.5), y: p.y };
 }
 
 export function drillDiagram(drill, mat) {
@@ -78,7 +78,9 @@ export function drillDiagram(drill, mat) {
     for (const { a, b } of edges) {
       const back = edges.some((e) => e.a.z === b.z && e.b.z === a.z);
       let x1 = a.x; let y1 = a.y; let x2 = b.x; let y2 = b.y;
-      const L = Math.hypot(x2 - x1, y2 - y1); const ux = (x2 - x1) / L; const uy = (y2 - y1) / L;
+      const L = Math.hypot(x2 - x1, y2 - y1);
+      if (!(L > 0.5)) continue; // dvě zóny na stejném místě: šipka by neměla směr (NaN v cestě)
+      const ux = (x2 - x1) / L; const uy = (y2 - y1) / L;
       const sh1 = a.z === 1 ? R + 1 : 12.4; const sh2 = b.z === 1 ? R + 3 : 13.6; // zkrátit, ať šipky nelezou na ikony
       x1 += ux * sh1; y1 += uy * sh1; x2 -= ux * sh2; y2 -= uy * sh2;
       if (back) { const ox = -uy * 3.4; const oy = ux * 3.4; x1 += ox; y1 += oy; x2 += ox; y2 += oy; }

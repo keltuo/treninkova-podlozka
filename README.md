@@ -51,7 +51,7 @@ Na obrazovce **Kdo dnes trénuje?** otevřete **Jak to funguje?**. Vyberte téma
 | 🎯 **Trénink s Trenérem** | Ukázka cviku, odpočet 3‑2‑1 a hlasové povely podle zón podložky. Trenér řekne, co se bude dělat, takže nemusí umět číst ani pětileté dítě. U vybraných cviků ukázka předvede i práci nohou: která noha stojí, která jde a čím se dotkne míče. |
 | 🦶 **37 cviků ve 4 úrovních** | Od jednoduchých přitažení míče po Twister s nohama a přeskoky. Tempo se samo přizpůsobí úrovni, cviky na jednu nohu chodí v páru, takže silnější i slabší noha dostanou stejně. Trénink jde od lehčích cviků k nejtěžšímu a střídá cviky podle toho, co hráč dlouho nedělal. |
 | 🧩 **Podložky podle vzhledu** | 8 podložek s detailní simulací včetně barevných variant. Míč a plánovaný směr se zvýrazňují přímo na podložce. |
-| ⚔️ **Zápas** | Kola podle hlasu, cvik na čas s rekordy nebo obojí. Hraje se sám, nebo se dva hráči střídají. |
+| ⚔️ **Zápas** | Kola podle hlasu, cvik na čas s rekordy nebo obojí. Hraje se sám (i bez rozhodčího), nebo se dva hráči střídají se stejným zadáním. Před každou částí je úvod s pravidly a 5 sekund přípravy; jde pozastavit a dát odvetu. |
 | 🃏 **Sběratelské karty** | 169 slavných fotbalistů ve čtyřech vzácnostech (neonový rámeček v barvě vzácnosti), s fotkami z Wikimedia Commons. Karta se otáčí a na rubu je zajímavost, vedle ní je popis hráče. |
 | 🦁 **Dres nebo avatar** | Hráč má dres oblíbeného klubu s číslem, nebo si vybere jednoho z 24 avatarů (děti a zvířata). |
 | 🏆 **75 odměn** | Medaile, poháry, koruny a další v bronzu, stříbře, zlatě a diamantu za XP, tréninky, pravidelnost, dovednosti, zápasy i karty. |
