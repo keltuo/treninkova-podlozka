@@ -95,8 +95,9 @@ export function createFootworkView(svg, mat) {
         f.body.setAttribute('stroke', up ? '#fff' : '#0a1418');
         f.g.style.transform = tr(to);
         const path = to.via && to.via.length ? [...to.via, to] : null;
-        if (path && dur && f.g.animate) { // oblouk (přešlap): noha projde všemi body dráhy
-          f.g.animate(path.map((p, i) => ({ transform: tr(p), offset: i / (path.length - 1) })), { duration: dur, easing: 'ease-in-out' });
+        const arc = path ? Math.max(0, ms) : 0; // oblouk se přehraje i v prvním kroku ukázky (má vlastní výchozí bod)
+        if (path && arc && f.g.animate) { // oblouk (přešlap): noha projde všemi body dráhy
+          f.g.animate(path.map((p, i) => ({ transform: tr(p), offset: i / (path.length - 1) })), { duration: arc, easing: 'ease-in-out' });
         }
         // terč dotyku se rozsvítí, až noha dorazí k míči
         Object.entries(f.marks).forEach(([name, m]) => {

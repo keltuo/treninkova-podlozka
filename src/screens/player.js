@@ -5,7 +5,7 @@ import { settings, musicTogglePatch } from '../storage/index.js';
 import { REST_SEC, beatMs, TYPE_NAMES, drillType, weakFootOf, tempoLabel } from '../domain/trainer.js';
 import { patternFor, directionKey, zonePoint } from '../config/mats.js';
 import { createFootworkView } from '../ui/FootworkView.js';
-import { footworkFor, stepAt, nextStepTime } from '../domain/footwork.js';
+import { footworkFor, stepAt, nextStepTime, demoPlan } from '../domain/footwork.js';
 
 // Přehrávač tréninku: ukázka → 3-2-1-hraj → zóny v tempu → pauza → další cvik. OK = pauza, Back = nabídka ukončení.
 // Cviky s polem "footwork" mají v ukázce práci nohou (obě chodidla, dotyk, dráha) a jde ji zpomalit, pustit znovu, zastavit a krokovat.
@@ -190,14 +190,11 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
   };
 
   // Časování ukázky: jeden průchod = celé číslo vzorů, nejméně PREVIEW_SEC; ukázka běží dvakrát, "pomalu" je jediný průchod
-  const previewPlan = (d) => {
-    const bm = beatMs(d, tempoMul) * (slow ? 2.4 : 1.2);
-    const beats = fw ? fw.beats : (drillType(d) === 'jump' ? (d.sides || ['left', 'right']).length : Math.max(2, pat(d).length));
-    const cyc = beats * bm;
-    const passMs = slow ? 12000 : Math.max(PREVIEW_SEC * 1000, Math.ceil((PREVIEW_SEC * 1000) / cyc) * cyc);
-    const passes = slow ? 1 : 2;
-    return { bm, passMs, passes, pvMs: passMs * passes };
-  };
+  const previewPlan = (d) => demoPlan({
+    beat: beatMs(d, tempoMul) * (slow ? 2.4 : 1.2),
+    beats: fw ? fw.beats : (drillType(d) === 'jump' ? (d.sides || ['left', 'right']).length : Math.max(2, pat(d).length)),
+    slow, wholeCycle: !!fw, minMs: PREVIEW_SEC * 1000,
+  });
   const paintDemo = () => { // popisek fáze a tlačítka ukázky
     const base = hold ? 'Ukázka stojí' : slow ? 'Ukázka pomalu' : 'Ukázka';
     setPill(fw && fwSerial >= 0 ? `${base} · krok ${(fwSerial % fw.steps.length) + 1}/${fw.steps.length}` : base, false);

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import drills from '../src/content/drills.json';
 import { listMats, patternFor } from '../src/config/mats.js';
-import { footworkFor, stepAt, nextStepTime, geom, spot, sideOf, TECHNIQUES, CONTACT_POINTS, FOOT_COLORS, FOOT_LETTERS } from '../src/domain/footwork.js';
+import { footworkFor, stepAt, nextStepTime, demoPlan, geom, spot, sideOf, TECHNIQUES, CONTACT_POINTS, FOOT_COLORS, FOOT_LETTERS } from '../src/domain/footwork.js';
 
 const byId = (id) => drills.find((d) => d.id === id);
 const mats = listMats();
@@ -144,8 +144,11 @@ describe('přihrávky mezi chodidly', () => {
 
 describe('přešlapování', () => {
   const fw = fwOf('stepover-pass-drag');
-  it('jde po trojicích přitáhni, přešlápni, pošli a strany se střídají podle vzoru', () => {
-    expect(fw.steps.map((s) => s.key)).toEqual(Array(4).fill(['so-drag', 'so-over', 'so-push']).flat());
+  it('jde po trojicích přešlápni, pošli, přitáhni a strany se střídají podle vzoru', () => {
+    expect(fw.steps.map((s) => s.key)).toEqual(Array(4).fill(['so-over', 'so-push', 'so-drag']).flat());
+    // začíná přešlapem nad míčem uprostřed; přitahuje se až míč, který je opravdu v boční zóně
+    expect(dist(fw.steps[0].ball, spot(uni, 1))).toBeLessThan(0.02);
+    fw.steps.forEach((s, i) => { if (s.key === 'so-drag') expect(fw.steps[i - 1].zone).not.toBe(1); });
     expect(fw.steps.filter((s) => s.key === 'so-push').map((s) => `${s.active}>${s.zone}`)).toEqual(['left>2', 'right>6', 'left>3', 'right>5']);
   });
   it('při přešlapu se míče nikdo nedotkne, míč stojí, jedna noha stojí a druhá ho obchází obloukem', () => {
@@ -195,7 +198,8 @@ describe('časování, pauza a krokování ukázky', () => {
     expect(stepAt(fw, 0, bm)).toMatchObject({ index: 0, lap: 0, start: 0, end: 500 });
     expect(stepAt(fw, 499, bm).index).toBe(0);
     expect(stepAt(fw, 500, bm).index).toBe(1);
-    expect(stepAt(fw, 1000, bm)).toMatchObject({ index: 2, start: 1000, end: 2000 });
+    expect(stepAt(fw, 1000, bm)).toMatchObject({ index: 1, start: 500, end: 1500 });
+    expect(stepAt(fw, 1500, bm)).toMatchObject({ index: 2, start: 1500, end: 2000 });
     expect(stepAt(fw, fw.beats * bm + 10, bm)).toMatchObject({ index: 0, lap: 1, serial: fw.steps.length });
   });
   it('stojící čas vrací pořád stejný krok (návrat z pauzy naváže tam, kde ukázka stála)', () => {
@@ -218,6 +222,31 @@ describe('časování, pauza a krokování ukázky', () => {
       }
     }
   });
+  it('pomalá ukázka práce nohou projde celý cyklus: krokování dojde na poslední krok a teprve pak na první', () => {
+    for (const d of drills.filter((x) => x.footwork)) {
+      const f = fwOf(d.id);
+      for (const mul of [0.65, 0.77, 1, 1.15]) {
+        const plan = demoPlan({ beat: Math.round(60000 / (d.tempoBpm * mul)) * 2.4, beats: f.beats, slow: true, wholeCycle: true });
+        expect(plan.passMs, `${d.id} ${mul}`).toBeGreaterThanOrEqual(plan.cyc - 1e-6);
+        expect(plan.passMs, `${d.id} ${mul}`).toBeGreaterThanOrEqual(12000);
+        // Pomalu → Stop → Krok, jak to dělá přehrávač (limit = délka průchodu)
+        let t = 0; const seen = [stepAt(f, t, plan.bm).index + 1];
+        for (let i = 0; i < f.steps.length; i++) { t = nextStepTime(f, t, plan.bm, plan.passMs, 0); seen.push(stepAt(f, t, plan.bm).index + 1); }
+        expect(seen, `${d.id} ${mul}`).toEqual([...f.steps.map((_, i) => i + 1), 1]); // 1 … poslední → 1
+      }
+    }
+    // přešlap při 65 BPM a tempu 1: 8 úderů = 17 721,6 ms, do 12 s by se nevešel
+    const so = byId('stepover-pass-drag'); const beat = Math.round(60000 / so.tempoBpm) * 2.4;
+    expect(demoPlan({ beat, beats: 8, slow: true, wholeCycle: true }).passMs).toBeCloseTo(8 * beat, 3);
+    expect(8 * beat).toBeGreaterThan(12000);
+  });
+  it('běžná ukázka a pomalá ukázka cviků bez práce nohou mají dosavadní délky', () => {
+    expect(demoPlan({ beat: 1000, beats: 4 })).toMatchObject({ passMs: 8000, passes: 2, pvMs: 16000 });
+    expect(demoPlan({ beat: 2013.6, beats: 2 })).toMatchObject({ passes: 2 });
+    expect(demoPlan({ beat: 2013.6, beats: 2 }).passMs).toBeCloseTo(2 * 2 * 2013.6, 6);
+    expect(demoPlan({ beat: 700, beats: 10 }).passMs).toBe(7000);
+    expect(demoPlan({ beat: 2215.2, beats: 8, slow: true })).toMatchObject({ passMs: 12000, passes: 1, pvMs: 12000 });
+  });
   it('zpomalení jen natáhne úder, pořadí kroků se nemění', () => {
     const fast = [0, 1, 2, 3].map((i) => stepAt(fw, i * 600, 1200).index);
     const slowed = [0, 1, 2, 3].map((i) => stepAt(fw, i * 1200, 2400).index);
@@ -229,6 +258,7 @@ describe('zapojení do přehrávače a do aplikace', () => {
   const player = fs.readFileSync('src/screens/player.js', 'utf8');
   it('práce nohou běží jen v ukázce; samotné cvičení, odpočet a hlas zůstávají na původním kódu', () => {
     expect(player).toMatch(/fw = p === 'preview' \? footworkFor\(/);
+    expect(player).toContain('slow, wholeCycle: !!fw,'); // pomalá ukázka práce nohou se nesmí useknout
     expect(player).toMatch(/if \(!again\) \{ say\(`drill_\$\{d\.id\}`/);
     expect(player).toContain("const total = d.durationSec * 1000;");
     expect(player).toContain('const n = 3 - Math.floor(t / 1000);');

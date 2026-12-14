@@ -141,6 +141,8 @@ function stepover(drill, mat, pattern) {
     steps.push({ key: 'so-push', text: `${S === 'left' ? 'Levá' : 'Pravá'} noha: vnější stranou pošli míč ${dir}.`, dur: 1, ball: round(p), zone: pr.zone, active: S, noTouch: false,
       feet: { [S]: foot(touching(mat, S, p, 'outside'), 'touch', 'outside'), [O]: foot(landed(O), 'stand') } });
   });
+  // Ukázka začíná přešlapem (míč leží uprostřed); přitažení přijde až po tom, co ho noha poslala do strany.
+  steps.push(steps.shift());
   return steps;
 }
 
@@ -178,6 +180,18 @@ export function stepAt(fw, tMs, beatMs) {
     before = after;
   }
   return null;
+}
+
+/**
+ * Časování ukázky v přehrávači. beat = délka úderu v ukázce (ms), beats = úderů na jedno opakování vzoru.
+ * Běžná ukázka: dva průchody, každý celé číslo opakování a nejméně minMs. Pomalá ukázka: jediný průchod dlouhý slowMs;
+ * s wholeCycle (práce nohou) se prodlouží tak, aby se do něj vešlo celé opakování a žádný krok nechyběl.
+ */
+export function demoPlan({ beat, beats, slow = false, wholeCycle = false, minMs = 6000, slowMs = 12000 }) {
+  const cyc = beats * beat;
+  const passMs = slow ? (wholeCycle ? Math.max(slowMs, cyc) : slowMs) : Math.max(minMs, Math.ceil(minMs / cyc) * cyc);
+  const passes = slow ? 1 : 2;
+  return { bm: beat, cyc, passMs, passes, pvMs: passMs * passes };
 }
 
 /** Krokování: čas začátku dalšího kroku; za koncem ukázky (limitMs) se začne znovu od začátku posledního průchodu (fromMs). */
