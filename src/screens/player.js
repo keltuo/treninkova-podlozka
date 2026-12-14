@@ -4,8 +4,11 @@ import { say, sayGroup, stopVoice, voiceBusy, sfx, playMusic, stopMusic, pauseMu
 import { settings, musicTogglePatch } from '../storage/index.js';
 import { REST_SEC, beatMs, TYPE_NAMES, drillType, weakFootOf, tempoLabel } from '../domain/trainer.js';
 import { patternFor, directionKey, zonePoint } from '../config/mats.js';
+import { createFootworkView } from '../ui/FootworkView.js';
+import { footworkFor, stepAt, nextStepTime } from '../domain/footwork.js';
 
 // Přehrávač tréninku: ukázka → 3-2-1-hraj → zóny v tempu → pauza → další cvik. OK = pauza, Back = nabídka ukončení.
+// Cviky s polem "footwork" mají v ukázce práci nohou (obě chodidla, dotyk, dráha) a jde ji zpomalit, pustit znovu, zastavit a krokovat.
 // HUD: nahoře dres hráče + název cviku + segmentový postup tréninku + časovač; uprostřed podložka; dole fáze a nápověda.
 const PREVIEW_SEC = 6;
 
@@ -66,6 +69,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
   mid.style.cssText += wide ? `;min-height:0;position:relative;flex:none;height:100%;aspect-ratio:${mat.aspect};max-width:calc(100% - ${u(34)})` :  ';min-height:0;position:relative';
   mat.el.style.cssText = 'width:100%;height:100%';
   mid.appendChild(mat.el);
+  const fwView = createFootworkView(mat.el, matCfg); // práce nohou v ukázce (kreslí se do stejného SVG jako podložka)
   const cd = h('div', '');
   cd.style.cssText = `position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;` +
     `font-weight:800;font-size:${u(30)};letter-spacing:-0.06em;color:#fff;text-shadow:0 0 ${u(6)} rgba(var(--acc-rgb),.7),0 ${u(.8)} ${u(4)} rgba(0,0,0,.8);opacity:0`;
@@ -80,7 +84,20 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
   const pillText = h('span', '');
   pill.append(dot, pillText);
   const hint = h('div', 'eyebrow'); hint.textContent = 'OK = pauza · Zpět = konec';
-  foot.append(pill, hint);
+  // ovládání ukázky práce nohou: dotykem tlačítka, na ovladači šipky (tlačítka nejsou ve fokusu, OK zůstává pauza tréninku)
+  const ctl = h('div', 'flex items-center');
+  ctl.style.cssText = `gap:${u(0.8)};display:none`;
+  const ctlBtn = (label, fn) => {
+    const b = h('button', '', label); b.type = 'button'; b.tabIndex = -1;
+    b.style.cssText = `min-height:34px;min-width:44px;padding:${u(0.6)} ${u(1.4)};border-radius:var(--r-btn);font-weight:700;font-size:${u(1.45)};white-space:nowrap;color:var(--c-chalk);border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);cursor:pointer`;
+    b.addEventListener('click', (e) => { e.stopPropagation(); fn(); el.focus({ preventScroll: true }); });
+    ctl.append(b); return b;
+  };
+  ctlBtn('↑ Pomalu', () => demoSlow());
+  ctlBtn('← Znovu', () => demoReplay());
+  const bHold = ctlBtn('↓ Stop', () => demoHold());
+  ctlBtn('→ Krok', () => demoStep());
+  foot.append(pill, ctl, hint);
 
   if (wide) {
     const col = (align) => { const c = h('div', 'flex flex-col'); c.style.cssText = `flex:1 1 0;min-width:0;justify-content:space-between;align-items:${align}`; return c; };
@@ -102,6 +119,10 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
   let overlay = null;
   let said = { almost: false, praise: 0, next: false };
   let slow = false; // ukázka znovu pomalu (šipka nahoru / klepnutí na nápovědu)
+  let fw = null;       // práce nohou pro právě ukazovaný cvik (null = dosavadní ukázka)
+  let fwSerial = -1;   // naposledy vykreslený krok
+  let fwZone = null;   // zóna, kde byl míč v předchozím kroku (pro rozsvícení šipky)
+  let hold = false;    // ukázka stojí (pauza ukázky nebo krokování); čas ukázky neběží
 
   const drill = () => workout[idx];
   const isTap = (d) => drillType(d) === 'ball' && patternFor(d, matCfg).every((z) => z === 1);
@@ -168,10 +189,41 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
     return c;
   };
 
-  function enter(p, again = false) {
-    phase = p; slow = p === 'preview' && again;
-    hint.textContent = p === 'preview' ? 'OK = pauza · ↑ = ukázat pomalu · Zpět = konec' : 'OK = pauza · Zpět = konec'; t = 0; beat = -1; cdLast = 4; curPass = 0; wf = null; mat.reset();
+  // Časování ukázky: jeden průchod = celé číslo vzorů, nejméně PREVIEW_SEC; ukázka běží dvakrát, "pomalu" je jediný průchod
+  const previewPlan = (d) => {
+    const bm = beatMs(d, tempoMul) * (slow ? 2.4 : 1.2);
+    const beats = fw ? fw.beats : (drillType(d) === 'jump' ? (d.sides || ['left', 'right']).length : Math.max(2, pat(d).length));
+    const cyc = beats * bm;
+    const passMs = slow ? 12000 : Math.max(PREVIEW_SEC * 1000, Math.ceil((PREVIEW_SEC * 1000) / cyc) * cyc);
+    const passes = slow ? 1 : 2;
+    return { bm, passMs, passes, pvMs: passMs * passes };
+  };
+  const paintDemo = () => { // popisek fáze a tlačítka ukázky
+    const base = hold ? 'Ukázka stojí' : slow ? 'Ukázka pomalu' : 'Ukázka';
+    setPill(fw && fwSerial >= 0 ? `${base} · krok ${(fwSerial % fw.steps.length) + 1}/${fw.steps.length}` : base, false);
+    bHold.textContent = hold ? '↓ Hrát' : '↓ Stop';
+  };
+  const fwActive = () => !!fw && phase === 'preview' && !paused;
+  function demoSlow() { if (phase === 'preview' && !paused) enter('preview', true); }
+  function demoReplay() { if (fwActive()) enter('preview', true, false); }
+  function demoHold() { if (fwActive()) { hold = !hold; paintDemo(); } }
+  function demoStep() { // zastaví ukázku a posune ji o jeden krok; za posledním krokem průchodu začne průchod znovu
+    if (!fwActive()) return;
+    const { bm, passMs, passes } = previewPlan(drill());
+    const pass = Math.min(passes - 1, Math.floor(t / passMs));
+    hold = true;
+    t = pass * passMs + nextStepTime(fw, t - pass * passMs, bm, passMs, 0);
+    step(0);
+  }
+
+  function enter(p, again = false, slowAgain = again) {
+    phase = p; slow = p === 'preview' && again && slowAgain;
+    t = 0; beat = -1; cdLast = 4; curPass = 0; wf = null; mat.reset();
+    fwView.hide(); hold = false; fwSerial = -1; fwZone = null;
     const d = drill();
+    fw = p === 'preview' ? footworkFor(d, matCfg, pat(d), profile.hand) : null;
+    ctl.style.display = fw ? 'flex' : 'none';
+    hint.textContent = p === 'preview' && !fw ? 'OK = pauza · ↑ = ukázat pomalu · Zpět = konec' : 'OK = pauza · Zpět = konec';
     if (p === 'preview') {
       said = { almost: false, praise: 0, next: false };
       counter.textContent = `Cvik ${idx + 1} z ${workout.length}`;
@@ -185,7 +237,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
       task.textContent = d.info || '';
       // Trenér řekne název cviku a co má hráč dělat; slabší noha se připomene jen nakrátko
       if (!again) { say(`drill_${d.id}`, { kind: 'phrase' }); say(`task_${d.id}`, { kind: 'phrase' }); if (d.foot === weakFootOf(profile.hand)) sayGroup('weak'); }
-      setPill(slow ? 'Ukázka pomalu' : 'Ukázka', false); big.textContent = ''; setArc(1); setSeg(0);
+      paintDemo(); big.textContent = ''; setArc(1); setSeg(0);
     } else if (p === 'countdown') { setPill('Připrav se', false); task.textContent = ''; }
     else if (p === 'play') { setPill('Hraj!', true); }
     else if (p === 'rest') {
@@ -196,19 +248,26 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
   }
 
   function step(dt) {
-    t += dt;
+    if (!(phase === 'preview' && hold)) t += dt; // zastavená ukázka nečerpá čas (hlas dobíhá dál)
     const d = drill();
     if (phase === 'preview') {
-      // ukázka proběhne dvakrát (po sobě, od začátku); jeden průchod = celé číslo vzorů, nejméně PREVIEW_SEC; "pomalu" je jediný průchod
-      const bm = beatMs(d, tempoMul) * (slow ? 2.4 : 1.2);
-      const cyc = (drillType(d) === 'jump' ? (d.sides || ['left', 'right']).length : Math.max(2, pat(d).length)) * bm;
-      const passMs = slow ? 12000 : Math.max(PREVIEW_SEC * 1000, Math.ceil((PREVIEW_SEC * 1000) / cyc) * cyc);
-      const passes = slow ? 1 : 2;
-      const pvMs = passMs * passes;
+      // ukázka proběhne dvakrát (po sobě, od začátku)
+      const { bm, passMs, passes, pvMs } = previewPlan(d);
       const pass = Math.min(passes - 1, Math.floor(t / passMs));
-      if (pass !== curPass) { curPass = pass; beat = -1; wf = null; mat.reset(); }
-      const b = Math.floor((t - pass * passMs) / bm);
-      if (b !== beat) { beat = b; hi(d, pat(d)[b % pat(d).length], b, glide(bm)); }
+      if (pass !== curPass) { curPass = pass; beat = -1; wf = null; mat.reset(); fwView.hide(); fwSerial = -1; fwZone = null; }
+      if (fw) { // práce nohou: kroky místo úderů, oba průchody stejně dlouhé jako dosud
+        const st = stepAt(fw, t - pass * passMs, bm);
+        if (st.serial !== fwSerial) {
+          fwSerial = st.serial; const sp = fw.steps[st.index];
+          fwView.show(sp, Math.min(1400, sp.dur * bm * 0.85));
+          mat.hint(fwZone, sp.zone); fwZone = sp.zone;
+          task.textContent = sp.text;
+          paintDemo();
+        }
+      } else {
+        const b = Math.floor((t - pass * passMs) / bm);
+        if (b !== beat) { beat = b; hi(d, pat(d)[b % pat(d).length], b, glide(bm)); }
+      }
       setArc(1 - t / pvMs);
       // odpočet začne, až dozní věty (nic se neusekne); nejvýš 7 s navíc
       if (t >= pvMs && (!voiceBusy() || t >= pvMs + 7000)) enter('countdown');
@@ -290,6 +349,9 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1 }, 
   el.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && !paused) { e.preventDefault(); setPaused(true); }
     else if (e.key === 'ArrowUp' && !paused && phase === 'preview') { e.preventDefault(); enter('preview', true); }
+    else if (fwActive() && e.key === 'ArrowLeft') { e.preventDefault(); demoReplay(); }
+    else if (fwActive() && e.key === 'ArrowDown') { e.preventDefault(); demoHold(); }
+    else if (fwActive() && e.key === 'ArrowRight') { e.preventDefault(); demoStep(); }
   });
   hint.style.cursor = 'pointer';
   hint.addEventListener('click', (e) => { if (phase === 'preview' && !paused) { e.stopPropagation(); enter('preview', true); } });

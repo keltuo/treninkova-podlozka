@@ -1,0 +1,244 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import drills from '../src/content/drills.json';
+import { listMats, patternFor } from '../src/config/mats.js';
+import { footworkFor, stepAt, nextStepTime, geom, spot, sideOf, TECHNIQUES, CONTACT_POINTS, FOOT_COLORS, FOOT_LETTERS } from '../src/domain/footwork.js';
+
+const byId = (id) => drills.find((d) => d.id === id);
+const mats = listMats();
+const uni = mats.find((m) => m.id === 'uniteam-90x60');
+const fwOf = (id, mat = uni, hand = 'right') => footworkFor(byId(id), mat, patternFor(byId(id), mat), hand);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// bod na botě, kterým se noha dotýká (v souřadnicích podložky)
+const contactAt = (mat, side, f) => { const { k } = geom(mat); const c = CONTACT_POINTS[f.contact]; return { x: f.x + (side === 'right' ? -1 : 1) * c.x * k, y: f.y + c.y * k }; };
+
+describe('práce nohou: data', () => {
+  it('techniku mají jen cviky s míčem a jen známou', () => {
+    const marked = drills.filter((d) => d.footwork);
+    expect(marked.map((d) => d.id).sort()).toEqual(['fast-feet', 'side-to-side', 'sole-taps', 'stepover-pass-drag']);
+    marked.forEach((d) => { expect(TECHNIQUES[d.footwork], d.id).toBeTruthy(); expect(d.type || 'ball', d.id).toBe('ball'); });
+  });
+  it('přešlap není přeskok: cviky typu jump a step práci nohou nedostanou, ani kdyby ji měly zapsanou', () => {
+    drills.filter((d) => d.type === 'jump' || d.type === 'step').forEach((d) => {
+      expect(d.footwork, d.id).toBeUndefined();
+      expect(footworkFor({ ...d, footwork: 'stepover' }, uni, patternFor(d, uni) || [1, 2], 'right'), d.id).toBeNull();
+    });
+  });
+  it('levá je modrá s L, pravá žlutá s P', () => {
+    expect(FOOT_COLORS).toEqual({ left: '#58cfff', right: '#ffcf54' });
+    expect(FOOT_LETTERS).toEqual({ left: 'L', right: 'P' });
+  });
+  it('cvik bez techniky nebo s neznámou technikou nechá dosavadní ukázku', () => {
+    expect(footworkFor(byId('forward-back'), uni, [1, 4], 'right')).toBeNull();
+    expect(footworkFor({ ...byId('sole-taps'), footwork: 'neznama' }, uni, [1], 'right')).toBeNull();
+    expect(footworkFor(byId('sole-taps'), uni, null, 'right')).toBeNull();
+  });
+});
+
+describe('práce nohou: společná pravidla na všech podložkách', () => {
+  const cases = mats.flatMap((m) => drills.filter((d) => d.footwork).flatMap((d) => ['left', 'right'].map((hand) => [m, d, hand])));
+  it('každý krok má obě nohy, text, míč a nohy se na konci kroku nekříží', () => {
+    let built = 0;
+    for (const [m, d, hand] of cases) {
+      const fw = footworkFor(d, m, patternFor(d, m), hand);
+      if (!fw) continue; // technika na podložce nesedí: zůstane dosavadní ukázka
+      built++;
+      expect(fw.beats, `${m.id}/${d.id}`).toBeCloseTo(fw.steps.reduce((a, s) => a + s.dur, 0));
+      for (const s of fw.steps) {
+        const tag = `${m.id}/${d.id}/${s.key}`;
+        expect(s.text.length, tag).toBeGreaterThan(10);
+        expect(s.dur, tag).toBeGreaterThan(0);
+        expect(Number.isFinite(s.ball.x) && Number.isFinite(s.ball.y), tag).toBe(true);
+        expect(s.feet.left && s.feet.right, tag).toBeTruthy();
+        expect(s.feet.left.x, tag).toBeLessThan(s.feet.right.x); // levá zůstává vlevo od pravé
+        for (const side of ['left', 'right']) {
+          const f = s.feet[side];
+          expect(['stand', 'move', 'touch'], tag).toContain(f.state);
+          if (f.state === 'touch') {
+            expect(CONTACT_POINTS[f.contact], tag).toBeTruthy();
+            // vyznačená část boty opravdu leží na míči (podrážka shora, hrany na jeho obvodu)
+            expect(dist(contactAt(m, side, f), s.ball), tag).toBeLessThanOrEqual(geom(m).R * 1.01);
+          } else expect(f.contact, tag).toBeNull();
+        }
+        if (s.noTouch) expect(Object.values(s.feet).some((f) => f.state === 'touch'), tag).toBe(false);
+      }
+    }
+    expect(built).toBeGreaterThan(20);
+  });
+  it('počet úderů ukázky odpovídá vzoru cviku, takže ukázka trvá stejně jako dosud', () => {
+    for (const [m, d, hand] of cases) {
+      const pat = patternFor(d, m); const fw = footworkFor(d, m, pat, hand);
+      if (fw) expect(fw.beats, `${m.id}/${d.id}`).toBe(Math.max(2, pat.length));
+    }
+  });
+  it('míč v každém kroku leží na zóně skutečného vzoru cviku na dané podložce', () => {
+    for (const [m, d, hand] of cases) {
+      const pat = patternFor(d, m); const fw = footworkFor(d, m, pat, hand);
+      if (!fw) continue;
+      fw.steps.forEach((s) => { expect(pat, `${m.id}/${d.id}`).toContain(s.zone); expect(dist(s.ball, spot(m, s.zone)), `${m.id}/${d.id}`).toBeLessThan(0.02); });
+      expect([...new Set(fw.steps.map((s) => s.zone))].sort(), `${m.id}/${d.id}`).toEqual([...new Set(pat)].sort());
+    }
+  });
+  it('základní podložka UNITEAM umí všechny tři techniky', () => {
+    expect(fwOf('sole-taps').technique).toBe('sole-tap');
+    expect(fwOf('side-to-side').technique).toBe('inside-pass');
+    expect(fwOf('stepover-pass-drag').technique).toBe('stepover');
+  });
+  it('kde vzor na podložce nesedí, vrátí null (Diamond X má míč v rohu a zóny jen na jedné straně)', () => {
+    const dx = mats.find((m) => m.id === 'diamond-x');
+    expect(fwOf('side-to-side', dx)).toBeNull();
+    expect(fwOf('stepover-pass-drag', dx)).toBeNull();
+    expect(fwOf('sole-taps', dx).technique).toBe('sole-tap'); // dotyky na místě jdou všude
+  });
+});
+
+describe('dotyky podrážkou', () => {
+  it('začíná silnější nohou a nohy se střídají', () => {
+    expect(fwOf('sole-taps', uni, 'right').steps.map((s) => `${s.active}:${s.key}`)).toEqual(['right:tap-on', 'right:tap-off', 'left:tap-on', 'left:tap-off']);
+    expect(fwOf('sole-taps', uni, 'left').steps.map((s) => s.active)).toEqual(['left', 'left', 'right', 'right']);
+  });
+  it('míč stojí, dotýká se podrážka a druhá noha stojí na zemi', () => {
+    const fw = fwOf('fast-feet');
+    fw.steps.forEach((s) => expect(s.ball).toEqual(fw.steps[0].ball));
+    const on = fw.steps[0];
+    expect(on.feet.right).toMatchObject({ state: 'touch', contact: 'sole' });
+    expect(on.feet.left).toMatchObject({ state: 'stand', contact: null });
+    expect(fw.steps[1].feet.right.state).toBe('move'); // vrací se na zem
+    expect(fw.steps[1].feet.right.y).toBeGreaterThan(on.feet.right.y);
+  });
+  it('nohy se vejdou do kresby: pod podložkou je jen 15 jednotek místa', () => {
+    for (const m of mats) for (const d of drills.filter((x) => x.footwork)) {
+      const f = footworkFor(d, m, patternFor(d, m), 'right'); if (!f) continue;
+      const { len } = geom(m);
+      f.steps.forEach((s) => ['left', 'right'].forEach((side) => expect(s.feet[side].y + len / 2, `${m.id}/${d.id}/${s.key}`).toBeLessThanOrEqual(m.viewBox[1] + 15)));
+    }
+  });
+  it('cvik jen na jednu nohu klepe jen tou nohou (zrcadlově pro levou a pravou)', () => {
+    const l = footworkFor({ ...byId('sole-taps'), foot: 'left' }, uni, [1], 'right');
+    const r = footworkFor({ ...byId('sole-taps'), foot: 'right' }, uni, [1], 'left');
+    expect(l.steps.map((s) => s.active)).toEqual(['left', 'left']);
+    expect(r.steps.map((s) => s.active)).toEqual(['right', 'right']);
+    const cx = spot(uni, 1).x;
+    expect(l.steps[0].feet.left.x - cx).toBeCloseTo(-(r.steps[0].feet.right.x - cx), 1);
+  });
+});
+
+describe('přihrávky mezi chodidly', () => {
+  const fw = fwOf('side-to-side');
+  it('na levé straně přijímá levá noha vnitřní stranou, na pravé pravá', () => {
+    const recv = fw.steps.filter((s) => s.key === 'pass-receive');
+    expect(recv.map((s) => s.active)).toEqual(['left', 'right']);
+    recv.forEach((s) => {
+      expect(sideOf(uni, s.zone)).toBe(s.active);
+      expect(s.feet[s.active]).toMatchObject({ state: 'touch', contact: 'inside' });
+      // míč je mezi chodidly: přijímající noha je na vnější straně míče
+      if (s.active === 'left') expect(s.feet.left.x).toBeLessThan(s.ball.x); else expect(s.feet.right.x).toBeGreaterThan(s.ball.x);
+    });
+  });
+  it('přes střed se míče nikdo nedotýká a čeká na něj noha na další straně', () => {
+    const roll = fw.steps.filter((s) => s.key === 'pass-roll');
+    expect(roll.map((s) => s.active)).toEqual(['right', 'left']);
+    roll.forEach((s) => expect(Object.values(s.feet).every((f) => f.state === 'move' && !f.contact)).toBe(true));
+  });
+});
+
+describe('přešlapování', () => {
+  const fw = fwOf('stepover-pass-drag');
+  it('jde po trojicích přitáhni, přešlápni, pošli a strany se střídají podle vzoru', () => {
+    expect(fw.steps.map((s) => s.key)).toEqual(Array(4).fill(['so-drag', 'so-over', 'so-push']).flat());
+    expect(fw.steps.filter((s) => s.key === 'so-push').map((s) => `${s.active}>${s.zone}`)).toEqual(['left>2', 'right>6', 'left>3', 'right>5']);
+  });
+  it('při přešlapu se míče nikdo nedotkne, míč stojí, jedna noha stojí a druhá ho obchází obloukem', () => {
+    const { R } = geom(uni);
+    fw.steps.filter((s) => s.key === 'so-over').forEach((s) => {
+      expect(s.noTouch).toBe(true);
+      const mover = s.feet[s.active]; const stay = s.feet[s.active === 'left' ? 'right' : 'left'];
+      expect(mover).toMatchObject({ state: 'move', contact: null });
+      expect(stay).toMatchObject({ state: 'stand', contact: null }); // přeskok by zvedl obě nohy
+      expect(mover.via.length).toBeGreaterThanOrEqual(3);
+      // dráha vede před míčem (nahoře) a střed boty se nikde nepřiblíží ke středu míče
+      expect(Math.min(...mover.via.map((p) => p.y))).toBeLessThan(s.ball.y - R);
+      [...mover.via.slice(1), mover].forEach((p) => expect(dist(p, s.ball)).toBeGreaterThan(R * 1.3)); // první bod je výchozí poloha po přitažení
+      // přešlapuje noha opačná k té, která pak míč pošle
+      const push = fw.steps[fw.steps.indexOf(s) + 1];
+      expect(push.active).not.toBe(s.active);
+    });
+  });
+  it('stojící noha se mezi kroky nepřemisťuje (stojí tam, kde naposledy došlápla)', () => {
+    fw.steps.forEach((s, i) => {
+      const prev = fw.steps[(i - 1 + fw.steps.length) % fw.steps.length];
+      for (const side of ['left', 'right']) if (s.feet[side].state === 'stand') expect(dist(s.feet[side], prev.feet[side]), `${i} ${side}`).toBeLessThan(0.02);
+    });
+  });
+  it('oblouk přešlapu začíná tam, kde noha právě je', () => {
+    fw.steps.forEach((s, i) => {
+      if (s.key !== 'so-over') return;
+      const prev = fw.steps[(i - 1 + fw.steps.length) % fw.steps.length];
+      expect(dist(s.feet[s.active].via[0], prev.feet[s.active])).toBeLessThan(0.02);
+    });
+  });
+  it('do strany posílá vnější strana boty a zpět přitahuje podrážka', () => {
+    fw.steps.filter((s) => s.key === 'so-push').forEach((s) => expect(s.feet[s.active]).toMatchObject({ state: 'touch', contact: 'outside' }));
+    fw.steps.filter((s) => s.key === 'so-drag').forEach((s) => expect(s.feet[s.active]).toMatchObject({ state: 'touch', contact: 'sole' }));
+    // přitahuje ta noha, která míč předtím poslala
+    fw.steps.forEach((s, i) => { if (s.key === 'so-drag') expect(s.active).toBe(fw.steps[(i - 1 + fw.steps.length) % fw.steps.length].active); });
+  });
+  it('vzor se zónou uprostřed (bez strany) techniku nedostane', () => {
+    expect(footworkFor(byId('stepover-pass-drag'), uni, [1, 4, 1, 2], 'right')).toBeNull();
+    expect(footworkFor(byId('stepover-pass-drag'), uni, [1, 2, 1], 'right')).toBeNull();
+  });
+});
+
+describe('časování, pauza a krokování ukázky', () => {
+  const fw = fwOf('stepover-pass-drag'); const bm = 1000;
+  it('stepAt najde krok podle času a po konci vzoru pokračuje dokola', () => {
+    expect(stepAt(fw, 0, bm)).toMatchObject({ index: 0, lap: 0, start: 0, end: 500 });
+    expect(stepAt(fw, 499, bm).index).toBe(0);
+    expect(stepAt(fw, 500, bm).index).toBe(1);
+    expect(stepAt(fw, 1000, bm)).toMatchObject({ index: 2, start: 1000, end: 2000 });
+    expect(stepAt(fw, fw.beats * bm + 10, bm)).toMatchObject({ index: 0, lap: 1, serial: fw.steps.length });
+  });
+  it('stojící čas vrací pořád stejný krok (návrat z pauzy naváže tam, kde ukázka stála)', () => {
+    const a = stepAt(fw, 1730, bm); const b = stepAt(fw, 1730, bm);
+    expect(b).toEqual(a);
+  });
+  it('krokování projde všechny kroky po jednom a za koncem průchodu začne znovu', () => {
+    const limit = fw.beats * bm; let t = 0; const seen = [stepAt(fw, t, bm).index];
+    for (let i = 0; i < fw.steps.length - 1; i++) { t = nextStepTime(fw, t, bm, limit, 0); seen.push(stepAt(fw, t, bm).index); }
+    expect(seen).toEqual(fw.steps.map((_, i) => i));
+    expect(nextStepTime(fw, t, bm, limit, 0)).toBe(0);
+  });
+  it('krokování se nezasekne ani při neceločíselné délce úderu (skutečná tempa z přehrávače)', () => {
+    for (const d of drills.filter((x) => x.footwork)) {
+      const f = fwOf(d.id);
+      for (const mul of [0.65, 0.71, 0.83, 1, 1.15]) for (const k of [1.2, 2.4]) {
+        const beat = Math.round(60000 / (d.tempoBpm * mul)) * k; let t = beat * 0.137; const seen = [];
+        for (let i = 0; i < f.steps.length * 3; i++) { t = nextStepTime(f, t, beat); seen.push(stepAt(f, t, beat).serial); }
+        expect(seen, `${d.id} ${mul} ${k}`).toEqual(seen.map((_, i) => i + 1)); // každé stisknutí posune právě o jeden krok
+      }
+    }
+  });
+  it('zpomalení jen natáhne úder, pořadí kroků se nemění', () => {
+    const fast = [0, 1, 2, 3].map((i) => stepAt(fw, i * 600, 1200).index);
+    const slowed = [0, 1, 2, 3].map((i) => stepAt(fw, i * 1200, 2400).index);
+    expect(slowed).toEqual(fast);
+  });
+});
+
+describe('zapojení do přehrávače a do aplikace', () => {
+  const player = fs.readFileSync('src/screens/player.js', 'utf8');
+  it('práce nohou běží jen v ukázce; samotné cvičení, odpočet a hlas zůstávají na původním kódu', () => {
+    expect(player).toMatch(/fw = p === 'preview' \? footworkFor\(/);
+    expect(player).toMatch(/if \(!again\) \{ say\(`drill_\$\{d\.id\}`/);
+    expect(player).toContain("const total = d.durationSec * 1000;");
+    expect(player).toContain('const n = 3 - Math.floor(t / 1000);');
+  });
+  it('ovladač: šipky řídí ukázku jen při práci nohou, OK zůstává pauza tréninku', () => {
+    for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight']) expect(player).toMatch(new RegExp(`fwActive\\(\\) && e\\.key === '${key}'`));
+    expect(player).toMatch(/\(e\.key === 'Enter' \|\| e\.key === ' '\) && !paused\) \{ e\.preventDefault\(\); setPaused\(true\); \}/);
+  });
+  it('zdrojové video ani prototyp se do aplikace nedostanou', () => {
+    const src = ['src/domain/footwork.js', 'src/ui/FootworkView.js', 'src/screens/player.js'].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+    expect(src).not.toMatch(/youtube|\.mp4|docs\/ukazky/i);
+  });
+});

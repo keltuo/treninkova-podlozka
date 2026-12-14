@@ -8,6 +8,8 @@ const YELLOW = '#F4B711';
 const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--c-sun').trim() || '#16C45A';
 const RED = '#E5352B';
 let uidN = 0;
+// Obrys kopačky shora (levá noha, špička nahoru, palec vpravo); sdílí ho i ukázka práce nohou (FootworkView).
+export const BOOT = "M0,11 C-3.2,11 -4.2,8 -4.3,5 C-4.4,1.5 -4.9,-1.5 -4.6,-5 C-4.3,-9 -2.4,-11.5 0.2,-11.5 C3,-11.5 4.9,-9 4.9,-5.5 C4.9,-2 3.6,0.5 3.4,3.5 C3.3,6.5 3.6,8.5 3,10 C2.5,11 1.4,11 0,11 Z";
 
 const s = (tag, attrs = {}, parent) => {
   const e = document.createElementNS(NS, tag);
@@ -253,7 +255,6 @@ export function createMatView({ labels = true, mat = getMat(), room = false } = 
 
   // skokan: pár realistických otisků chodidel (cvik "přeskoky": míč stojí, hráč ho přeskakuje zleva doprava)
   // kopačka shora (levá noha, špička nahoru, palec vpravo): tmavé tělo, akcentní obrys a šněrování, kolem nártu prstenec
-  const BOOT = "M0,11 C-3.2,11 -4.2,8 -4.3,5 C-4.4,1.5 -4.9,-1.5 -4.6,-5 C-4.3,-9 -2.4,-11.5 0.2,-11.5 C3,-11.5 4.9,-9 4.9,-5.5 C4.9,-2 3.6,0.5 3.4,3.5 C3.3,6.5 3.6,8.5 3,10 C2.5,11 1.4,11 0,11 Z";
   const footPrint = (parent, mirror) => {
     const f = s("g", { transform: mirror ? "scale(-1 1)" : "" }, parent);
     s("path", { d: BOOT, fill: "#1d1d22", stroke: SUN, "stroke-width": 1, "stroke-linejoin": "round" }, f);

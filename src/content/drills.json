@@ -12,7 +12,8 @@
     "info": "Střídavě klepej podrážkou na míč.",
     "media": {
       "animation": true
-    }
+    },
+    "footwork": "sole-tap"
   },
   {
     "id": "side-push-left",
@@ -335,7 +336,8 @@
     "media": {
       "animation": true
     },
-    "call": "direction"
+    "call": "direction",
+    "footwork": "inside-pass"
   },
   {
     "id": "front-corners",
@@ -522,7 +524,8 @@
     "info": "Přes míč překroč nohou, přihraj a přitáhni.",
     "media": {
       "animation": true
-    }
+    },
+    "footwork": "stepover"
   },
   {
     "id": "stepover-dummy",
@@ -601,7 +604,8 @@
     "info": "Co nejrychleji klepej podrážkou.",
     "media": {
       "animation": true
-    }
+    },
+    "footwork": "sole-tap"
   },
   {
     "id": "speed-corners",
