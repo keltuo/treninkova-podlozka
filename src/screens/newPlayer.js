@@ -124,7 +124,7 @@ export default function newPlayer(_p, { go, back, onBack }) {
       c.innerHTML = `<div style="font-weight:800;font-size:${u(3.4)};letter-spacing:-0.04em">${big}</div><div style="font-weight:600;font-size:${u(1.7)};color:var(--c-mute)">${small}</div>`;
       cards.push([v, c]); row.append(c);
     });
-    const note = h('div', 'muted', 'Podle toho se bude víc trénovat slabší noha.'); note.style.fontSize = u(1.8);
+    const note = h('div', 'muted', 'Cviky na jednu nohu začnou silnější nohou a hned potom přijde slabší.'); note.style.fontSize = u(1.8);
     panel.append(row, note); mark();
   };
 

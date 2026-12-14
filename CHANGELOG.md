@@ -4,6 +4,13 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Změněno
+- Automatický trénink se pořád losuje, ale má řád:
+  - cviky na jednu nohu chodí vždy v páru, nejdřív silnější noha a hned po ní slabší, takže obě dostanou stejně (dřív slabší noha často nepřišla vůbec),
+  - trénink má vždy aspoň jeden takový pár a delší trénink i přeskok nebo krokový cvik,
+  - cviky z posledních tréninků se losují méně, dlouho necvičené víc,
+  - pořadí jde od nejlehčího cviku po nejtěžší na konci.
+
 ## 1.4.0 – 2026-12-14
 
 ### Přidáno

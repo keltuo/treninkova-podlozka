@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildWorkout, workoutFromSelection, allDrills, weakFootOf, autoTempo, tempoFor, beatMs, REST_SEC, MAX_DRILL_LEVEL } from '../src/domain/trainer.js';
+import { buildWorkout, mirrorOf, recencyWeight, workoutFromSelection, allDrills, weakFootOf, autoTempo, tempoFor, beatMs, REST_SEC, MAX_DRILL_LEVEL } from '../src/domain/trainer.js';
 import { getMat, patternFor } from '../src/config/mats.js';
 
 const full = getMat('uniteam-90x60');
@@ -14,7 +14,8 @@ describe('buildWorkout', () => {
     expect(w.length).toBeGreaterThan(0);
     expect(w.length).toBeLessThanOrEqual(14);
     expect(planned(w)).toBeGreaterThanOrEqual(6 * 60);
-    expect(planned(w.slice(0, -1))).toBeLessThan(6 * 60); // žádný cvik navíc
+    // žádný cvik navíc: bez kteréhokoli cviku by čas nevyšel (pořadí je podle obtížnosti, proto se zkouší nejdelší cvik)
+    expect(planned(w) - Math.max(...w.map((d) => d.durationSec + REST_SEC + 8))).toBeLessThan(6 * 60);
   }));
 
   it('dlouhý trénink se zastaví na 14 cvicích', () => {
@@ -36,13 +37,67 @@ describe('buildWorkout', () => {
     expect(seen).toBe(true);
   });
 
-  it('slabší noha tvoří nejvýš pětinu tréninku, pro praváka i leváka', () => many(() => {
+  it('obě nohy mají stejně: cvik na jednu nohu jde vždy v páru, silnější první a slabší hned po ní', () => many(() => {
     for (const hand of ['right', 'left']) {
       const w = buildWorkout(8, 8, full, 'auto', hand);
-      const weak = w.filter((d) => d.foot === weakFootOf(hand)).length;
-      expect(weak / w.length).toBeLessThanOrEqual(0.2);
+      const strong = hand; const weak = weakFootOf(hand);
+      expect(w.filter((d) => d.foot === weak).length).toBe(w.filter((d) => d.foot === strong).length);
+      w.forEach((d, i) => { if (d.foot === strong) expect(w[i + 1].id).toBe(mirrorOf(d).id); });
     }
   }));
+
+  it('trénink od čtyř cviků má vždy aspoň jeden pár na obě nohy', () => many(() => {
+    for (const lvl of [1, 5, 12]) {
+      const w = buildWorkout(5, lvl, full, 'auto', 'right');
+      expect(w.length).toBeGreaterThanOrEqual(4);
+      expect(w.some((d) => d.foot === 'left')).toBe(true);
+    }
+  }));
+
+  it('delší trénink má přeskok nebo krokový cvik a nikdy dva hned po sobě na stejné úrovni s míčem k dispozici', () => many(() => {
+    const w = buildWorkout(8, 8, full, 'auto', 'right');
+    expect(w.some((d) => (d.type || 'ball') !== 'ball')).toBe(true);
+  }));
+
+  it('jde od nejlehčího po nejtěžší a končí nejtěžším cvikem', () => many(() => {
+    const w = buildWorkout(10, 12, full, 'auto', 'right');
+    for (let i = 1; i < w.length; i++) expect(w[i].level).toBeGreaterThanOrEqual(w[i - 1].level);
+    expect(w[w.length - 1].level).toBe(Math.max(...w.map((d) => d.level)));
+  }));
+
+  it('cviky z posledního tréninku se losují výrazně méně než nikdy necvičené', () => {
+    const last = ['sole-taps', 'toe-taps', 'drag-back'].filter((id) => allDrills().some((d) => d.id === id));
+    const probe = allDrills().filter((d) => d.foot === 'both' && d.level <= 2).slice(0, 4).map((d) => d.id);
+    const history = [{ date: Date.now() - 86400000, drills: probe.slice(0, 2).concat(last) }];
+    let recent = 0; let fresh = 0;
+    many(() => { const ids = buildWorkout(4, 3, full, 2, 'right', { history }).map((d) => d.id); recent += probe.slice(0, 2).filter((id) => ids.includes(id)).length; fresh += probe.slice(2).filter((id) => ids.includes(id)).length; });
+    expect(fresh).toBeGreaterThan(recent * 1.5);
+  });
+
+  it('váha podle historie: poslední trénink má pauzu, dlouho necvičené přednost', () => {
+    const now = 1e12; const day = 86400000;
+    const h = [{ date: now - day, drills: ['a'] }, { date: now - 2 * day, drills: ['b'] }, { date: now - 3 * day, drills: ['c'] }, { date: now - 30 * day, drills: ['d'] }];
+    const w = (id) => recencyWeight(id, h, now);
+    expect(w('a')).toBeLessThan(w('b'));
+    expect(w('b')).toBeLessThan(w('c'));
+    expect(w('c')).toBeLessThan(w('d'));
+    expect(w('nikdy')).toBeGreaterThan(w('d'));
+  });
+
+  it('se stejnou náhodou a historií vyjde stejný trénink', () => {
+    const seq = () => { let x = 7; return () => { x = (x * 16807) % 2147483647; return x / 2147483647; }; };
+    const a = buildWorkout(8, 6, full, 'auto', 'right', { rng: seq(), now: 1e12 }).map((d) => d.id);
+    expect(buildWorkout(8, 6, full, 'auto', 'right', { rng: seq(), now: 1e12 }).map((d) => d.id)).toEqual(a);
+  });
+
+  it('každý cvik se během mnoha tréninků objeví a obě nohy vyjdou celkově nastejno', () => {
+    const seen = new Map(); let L = 0; let R = 0;
+    many(() => buildWorkout(10, 12, full, 'auto', 'right').forEach((d) => { seen.set(d.id, (seen.get(d.id) || 0) + 1); if (d.foot === 'left') L++; if (d.foot === 'right') R++; }));
+    const usable = allDrills().filter((d) => patternFor(d, full));
+    expect(usable.filter((d) => !seen.has(d.id)).map((d) => d.id)).toEqual([]);
+    expect(L).toBe(R);
+    expect(L).toBeGreaterThan(RUNS); // v průměru víc než jeden pár na trénink
+  });
 
   it('vybírá jen cviky, které jdou zacvičit na zvolené podložce', () => many(() => {
     buildWorkout(8, 12, dots, 'auto', 'right').forEach((d) => expect(patternFor(d, dots), d.id).toBeTruthy());

@@ -46,7 +46,8 @@ export default function home({ profileId }, { go, back, onBack }) {
       const s = await settings.load();
       sayGroup('welcome');
       const mat = getMat(s.matId);
-      const workout = buildWorkout(s.workoutMin, lv.level, mat, s.difficulty, p.hand || 'right');
+      // historie hráče: co cvičil naposledy, se losuje méně
+      const workout = buildWorkout(s.workoutMin, lv.level, mat, s.difficulty, p.hand || 'right', { history: await listHistory(p.id) });
       if (workout.length) launch(go, p, { profile: p, mat, workout, tempoMul: tempoFor(s, lv.level) });
     }, { auto: true });
     start.style.cssText += `;font-size:${u(3.6)};min-width:${u(30)};min-height:${u(8.4)}`;

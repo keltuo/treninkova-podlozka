@@ -92,7 +92,7 @@ export function createProfileScreen({ guest = false, convertId = null, editId = 
   const jp = btn('+', 'btn', () => bump(1)); jp.style.cssText += `;min-width:0;padding:0`;
   jrow.append(jm, jval, jp);
   jersey.append(h('div', 'eyebrow', 'Číslo dresu'), jrow);
-  // silnější noha: podle toho se v tréninku víc procvičuje ta slabší
+  // silnější noha: cviky na jednu nohu začínají silnější a hned po ní jde slabší
   const handRow = h("div", "flex items-center gap-3");
   const handBtns = [];
   const markHand = () => handBtns.forEach(([v, b]) => { b.style.background = v === state.hand ? "var(--c-sun)" : ""; b.style.color = v === state.hand ? "var(--on-acc)" : ""; });

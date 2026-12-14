@@ -7,39 +7,94 @@ export const REST_SEC = 15;
 /** Slabší noha podle dominantní ruky/nohy hráče: pravák → levá noha, levák → pravá. */
 export const weakFootOf = (hand) => (hand === 'left' ? 'right' : 'left');
 
+/** Čas, který cvik zabere v plánu tréninku: cvik + pauza + ukázka a odpočet. */
+const slotSec = (d) => d.durationSec + REST_SEC + 8;
+const MAX_DRILLS = 14;
+const typeOf = (d) => d.type || 'ball';
+
+/** Zrcadlový cvik na druhou nohu (drag-back-left ↔ drag-back-right), pokud existuje. */
+export function mirrorOf(d, list = drills) {
+  const m = /^(.*)-(left|right)$/.exec(d.id);
+  if (!m || d.foot === 'both') return null;
+  return list.find((x) => x.id === `${m[1]}-${m[2] === 'left' ? 'right' : 'left'}`) || null;
+}
+
 /**
- * Sestaví trénink: vybere cviky (obtížnost) a dokud nevyplní zadané minuty, bere je v pořadí váženého losu.
- * difficulty: 'auto' (podle levelu hráče) nebo 1/2/3 = nejvýše tato úroveň cviků.
- * hand: 'right' | 'left' – hlavní noha dostává zhruba 80 % cviků na jednu nohu; slabší noha jen občas (max. ~20 % tréninku), ať na ni hráč úplně nezapomene.
+ * Jak moc se má cvik losovat podle historie hráče: co bylo v posledním tréninku, má pauzu; co dlouho nebylo nebo
+ * ještě nikdy, má přednost. history = záznamy tréninků od nejnovějšího ({ date, drills: [id] }).
  */
-export function buildWorkout(minutes, playerLevel = 1, mat, difficulty = 'auto', hand = 'right') {
+export function recencyWeight(id, history = [], now = Date.now()) {
+  const idx = history.findIndex((e) => (e.drills || []).includes(id));
+  if (idx < 0) return 1.6;            // ještě nikdy
+  if (idx === 0) return 0.25;         // v posledním tréninku
+  if (idx === 1) return 0.55;         // v předposledním
+  const days = (now - history[idx].date) / 86400000;
+  return Math.min(1.5, 0.8 + days / 14);
+}
+
+/**
+ * Sestaví trénink. Los zůstává, ale má řád:
+ *  - cviky na jednu nohu chodí vždy v páru (nejdřív silnější noha, hned potom slabší), takže obě nohy mají stejně;
+ *  - delší trénink má aspoň jeden pár na obě nohy a aspoň jeden přeskok nebo krokový cvik (když je úroveň a podložka nabízejí);
+ *  - cviky z posledních tréninků se losují méně, dlouho necvičené víc (opts.history);
+ *  - pořadí jde od nejlehčího po nejtěžší, trénink končí nejtěžším cvikem.
+ * difficulty: 'auto' (podle levelu hráče) nebo 1/2/3 = nejvýše tato úroveň cviků. hand: 'right' | 'left' (silnější noha).
+ * opts: { history, rng, now } – rng je vyměnitelná náhoda (testy).
+ */
+export function buildWorkout(minutes, playerLevel = 1, mat, difficulty = 'auto', hand = 'right', opts = {}) {
+  const { history = [], rng = Math.random, now = Date.now() } = opts;
   const maxLevel = difficulty === 'auto' ? Math.min(MAX_DRILL_LEVEL, Math.ceil(playerLevel / 2) + 1) : Number(difficulty);
   const pool = drills.filter((d) => d.level <= maxLevel && (!mat || patternFor(d, mat)));
   if (!pool.length) return [];
-  const weak = weakFootOf(hand);
-  // slabší noha víc; v automatickém režimu navíc začátečník dostává víc lehčích cviků
-  const lowBias = (d) => (difficulty === 'auto' ? 1 + Math.max(0, maxLevel - d.level) * 0.35 : 1);
-  const weight = (d) => (d.foot === weak ? 0.25 : 1) * lowBias(d);
-  // vážený los bez vracení: klíč = náhoda^(1/váha), řadí se sestupně
-  const order = pool.map((d) => ({ d, k: Math.pow(Math.random(), 1 / weight(d)) })).sort((x, y) => y.k - x.k).map((x) => x.d);
-  const target = minutes * 60;
-  const list = [];
-  let total = 0;
-  let i = 0;
-  let weakN = 0;
-  while (total < target && list.length < 14) {
-    // slabší noha jen když tvoří nejvýš ~20 % tréninku; jinak se vezme další cvik v pořadí
-    let k = 0;
-    while (k < order.length && order[(i + k) % order.length].foot === weak && (weakN + 1) / (list.length + 1) > 0.2) k++;
-    if (k >= order.length) k = 0;
-    const d = order[(i + k) % order.length];
-    i += k;
-    if (d.foot === weak) weakN++;
-    list.push(d);
-    total += d.durationSec + REST_SEC + 8; // + ukázka a odpočet
-    i++;
+  const strong = hand === 'left' ? 'left' : 'right';
+
+  // jednotky losu: cvik na obě nohy sám, cvik na jednu nohu jen spolu se zrcadlovým (silnější noha první)
+  const units = [];
+  for (const d of pool) {
+    if (d.foot === 'both') { units.push([d]); continue; }
+    if (d.foot !== strong) continue;
+    const m = mirrorOf(d, pool);
+    if (m) units.push([d, m]);
   }
-  return list;
+  // podložka, na které nejde ani jeden cvik na obě nohy a žádný celý pár: vezme se, co je
+  if (!units.length) pool.forEach((d) => units.push([d]));
+
+  // v automatickém režimu dostává začátečník víc lehčích cviků
+  const lowBias = (d) => (difficulty === 'auto' ? 1 + Math.max(0, maxLevel - d.level) * 0.35 : 1);
+  const weight = (unit) => lowBias(unit[0]) * Math.min(...unit.map((d) => recencyWeight(d.id, history, now)));
+  // vážený los bez vracení: klíč = náhoda^(1/váha), řadí se sestupně
+  const order = units.map((unit) => ({ unit, k: Math.pow(rng(), 1 / weight(unit)) })).sort((x, y) => y.k - x.k).map((x) => x.unit);
+
+  const target = minutes * 60;
+  const expected = Math.min(MAX_DRILLS, Math.ceil(target / 63)); // přibližný počet cviků (průměrný cvik s pauzou ~63 s)
+  // zaručená skladba: nejlépe vylosovaný pár a nejlépe vylosovaný přeskok/krok jdou dopředu, aby se do tréninku dostaly
+  const promote = (test) => { const i = order.findIndex(test); if (i > 0) order.unshift(order.splice(i, 1)[0]); };
+  if (expected >= 5) promote((unit) => typeOf(unit[0]) !== 'ball');
+  if (expected >= 3) promote((unit) => unit.length === 2);
+
+  const picked = [];
+  let total = 0; let count = 0;
+  const singles = order.filter((unit) => unit.length === 1);
+  let i = 0; let guard = 0;
+  while (total < target && count < MAX_DRILLS && guard++ < 200) {
+    let unit = order[i % order.length]; i++;
+    if (unit.length === 2) {
+      // pár se bere jen celý: když na druhý cvik nezbývá čas nebo místo, vezme se místo něj samostatný cvik
+      const fits = count + 2 <= MAX_DRILLS && total + slotSec(unit[0]) < target;
+      if (!fits) { if (!singles.length) break; unit = singles[(i + guard) % singles.length]; }
+    }
+    picked.push(unit);
+    unit.forEach((d) => { total += slotSec(d); count++; });
+  }
+
+  // od nejlehčího po nejtěžší (uvnitř úrovně zůstává pořadí z losu); přeskoky a kroky ne hned po sobě
+  const sorted = picked.map((unit, n) => ({ unit, n })).sort((x, y) => x.unit[0].level - y.unit[0].level || x.n - y.n).map((x) => x.unit);
+  for (let k = 1; k < sorted.length; k++) {
+    if (typeOf(sorted[k][0]) === 'ball' || typeOf(sorted[k - 1][0]) === 'ball') continue;
+    const j = sorted.findIndex((unit, x) => x > k && unit[0].level === sorted[k][0].level && typeOf(unit[0]) === 'ball');
+    if (j > 0) [sorted[k], sorted[j]] = [sorted[j], sorted[k]];
+  }
+  return sorted.flat();
 }
 
 /** Délka jednoho úderu v ms (mul = násobek tempa z nastavení). */
