@@ -40,13 +40,14 @@ export function verifyApk(apk, expect, ref = '') {
 /**
  * Otisk podpisu (SHA-256) z výpisu „apksigner verify --print-certs“.
  * Starší apksigner píše „Signer #1 certificate SHA-256 digest: …“, novější u APK s více schématy podpisu
- * „Signer (minSdkVersion=24, maxSdkVersion=…) certificate SHA-256 digest: …“, tedy i víc řádků se stejným otiskem.
+ * „Signer (minSdkVersion=24, maxSdkVersion=…) certificate SHA-256 digest: …“, tedy i víc řádků se stejným otiskem,
+ * a build-tools 37 píše „V2 Signer: certificate SHA-256 digest: …“ (ověřeno na vydaném APK 1.5.0).
  * Řádky razítka zdroje (Source Stamp Signer) se nepočítají. Vrací { signer, errors }: otisk musí být právě jeden.
  */
 export function signerFromCerts(text) {
   const found = new Set();
   for (const line of String(text || '').split(/\r?\n/)) {
-    const m = /^Signer\b(?! *Stamp)[^:]*\bcertificate SHA-256 digest:\s*([0-9a-fA-F:\s]+)$/.exec(line.trim());
+    const m = /^(?:Signer\b(?! *Stamp)[^:]*|V\d+(?:\.\d+)? Signer:\s*)\bcertificate SHA-256 digest:\s*([0-9a-fA-F:\s]+)$/.exec(line.trim());
     if (m) found.add(m[1].replace(/[^0-9a-fA-F]/g, '').toLowerCase());
   }
   const all = [...found];

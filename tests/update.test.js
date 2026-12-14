@@ -302,6 +302,12 @@ describe('text vydání z CI', () => {
     // novější apksigner: řádek pro každý rozsah verzí Androidu, stejný certifikát
     const neu = `Signer (minSdkVersion=24, maxSdkVersion=27) certificate DN: CN=Test\r\nSigner (minSdkVersion=24, maxSdkVersion=27) certificate SHA-256 digest: ${d}\r\nSigner (minSdkVersion=28, maxSdkVersion=2147483647) certificate SHA-256 digest: ${D}\r\n`;
     expect(signerFromCerts(neu)).toEqual({ signer: d, errors: [] });
+    // build-tools 37: řádek podle schématu podpisu
+    const v37 = `Verifies\nV2 Signer: certificate DN: CN=Test\nV2 Signer: certificate SHA-256 digest: ${d}\nV2 Signer: certificate SHA-1 digest: ${'ab'.repeat(20)}\nV3.1 Signer: certificate SHA-256 digest: ${d}\n`;
+    expect(signerFromCerts(v37)).toEqual({ signer: d, errors: [] });
+    expect(signerFromCerts(old).signer).toBe(signerFromCerts(v37).signer);
+    expect(signerFromCerts(`Signer #1 certificate SHA-256 digest: ${d}\nV2 Signer: certificate SHA-256 digest: ${'cd'.repeat(32)}`)).toMatchObject({ signer: '', errors: [expect.stringContaining('víc různých')] });
+    expect(signerFromCerts(`V2 Signer: certificate SHA-256 digest: ${d}\nV3 Signer: certificate SHA-256 digest: ${'cd'.repeat(32)}`).errors).toHaveLength(1);
     expect(signerFromCerts(`Signer #1 certificate SHA-256 digest: ${d}\nSource Stamp Signer certificate SHA-256 digest: ${'cd'.repeat(32)}`).signer).toBe(d);
     expect(signerFromCerts(`Signer #1 certificate SHA-256 digest: ${d}\nSigner #2 certificate SHA-256 digest: ${'cd'.repeat(32)}`).errors).toHaveLength(1);
     expect(signerFromCerts(`Signer #1 certificate SHA-256 digest: ${d.slice(2)}`).errors).toHaveLength(1);
