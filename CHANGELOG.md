@@ -14,7 +14,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 - Zápas má před každou částí úvod: kdo hraje, co se bude dít, jak se boduje, kdo potvrzuje výsledek a kam vrátit míč. U cviku na čas je popis, vysvětlení jednoho opakování, osobní rekord a „Vyzkoušet cvik“ s animací a hlasem trenéra. V Kombinaci se nejdřív vysvětlí Kola a cvik se ukáže až před časovou částí.
 - Zápas: po „Jsem připraven“ běží 5 sekund přípravy s hlasovým odpočtem; čas kola (8 s) i cviku (30 s) se měří až po startu.
 - Zápas: volba „Potvrzuju si sám“ nebo „Mám rozhodčího“. Bez rozhodčího se v Kolech hodnotí jen přesnost (trefa 2 body, bez limitu), s rozhodčím a ve dvou jsou body za rychlost. Ve dvou mají oba hráči stejná čísla i stejný cvik.
-- Zápas: pauza tlačítkem Zpět a při odchodu aplikace na pozadí (čas stojí), ukončení zápasu se potvrzuje. Výsledek ukazuje části zvlášť: zásahy a úspěšnost v Kolech, opakování a porovnání s rekordem u cviku. „Odveta“ zopakuje stejné zadání.
+- Zápas: pauza tlačítkem Zpět a při odchodu aplikace na pozadí (čas stojí), ukončení zápasu se potvrzuje. Pro dotyk je v úvodu i během hry tlačítko Pauza; pod pauzou ani pod kartou odměny nejde nic ovládat. Skóre Kol se ukazuje vůči maximu (10 bez rozhodčího, 15 s rozhodčím). Výsledek ukazuje části zvlášť: zásahy a úspěšnost v Kolech, opakování a porovnání s rekordem u cviku. „Odveta“ zopakuje stejné zadání.
 
 ### Opraveno
 - Zápas: opakovaný nebo držený stisk OK už nepřipíše body (dřív šlo hned po startu získat +3), tlačítka reagují až chvíli po zavolání čísla.

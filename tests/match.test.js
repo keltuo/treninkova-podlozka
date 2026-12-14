@@ -76,6 +76,27 @@ describe('Zápas: zapojení v obrazovce', () => {
     expect(src).toContain('Ukončit zápas');
     expect(src).not.toMatch(/performance\.now\(\) - t0/); // limity se měří herním časem
   });
+  it('ovladač: pod pauzou a pod kartou odměny nejde nic ovládat', async () => {
+    // obrazovka pod překryvem dostane inert a vrácená funkce ho zase sundá
+    expect(src).toContain("kids.forEach((k) => k.setAttribute('inert', ''));");
+    expect(src).toContain("return () => kids.forEach((k) => k.removeAttribute('inert'));");
+    const pause = src.slice(src.indexOf('function pause()'), src.indexOf('function onHide()'));
+    expect(pause.indexOf('const unshield = shield();')).toBeGreaterThan(0);
+    expect(pause.indexOf('const unshield = shield();')).toBeLessThan(pause.indexOf('el.appendChild(box)')); // okno pauzy samo inert není
+    expect(pause).toMatch(/pausedAt = 0; box\.remove\(\); pauseBox = null; unshield\(\);/);
+    expect(src).toContain('const un = shield(); showCardReveal(el, pack, () => { un(); then(); });');
+    // pojistka: klik mimo okno pauzy se během pauzy zahodí už v zachytávací fázi (i Enter z ovladače, který klik vyvolá)
+    expect(src).toContain("if (pausedAt && pauseBox && !pauseBox.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);");
+    // správce fokusu prvky uvnitř inert přeskakuje
+    expect(fs.readFileSync('src/core/focus.js', 'utf8')).toContain("!e.closest('[inert]')");
+  });
+  it('dotyk: viditelné tlačítko Pauza v úvodu i během hry, skóre vůči maximu podle režimu', () => {
+    expect(src).toContain("btn('Pauza', 'btn', () => pause())");
+    expect(src).toContain('acts.append(ready, pauseBtn());');
+    expect(src).toContain('rightRow.append(pauseBtn(), right);');
+    expect(src).toContain('`${r.points} / ${maxRoundPoints(plan.judge)} b.`');
+    expect(src).toContain('${r.points} z ${maxRoundPoints(plan.judge)} b.`');
+  });
   it('ve dvou stejné zadání, odveta ho zopakuje, odměny jen jednou', () => {
     expect(src).toContain("plan = { mode, judge: ids.length > 1 ? 'ref' : judge, ids, zones: mode === 'timed' ? [] : pickZones(zoneIds), drill };");
     expect(src).toContain('const z = plan.zones[i - 1];');
