@@ -478,6 +478,28 @@ describe('časování, pauza a krokování ukázky', () => {
 
 describe('zapojení do přehrávače a do aplikace', () => {
   const player = fs.readFileSync('src/screens/player.js', 'utf8');
+  it('ukázka z pauzy („Ukaž mi cvik“): trénink stojí, stav se uloží a vrátí, nic se nepřičítá', () => {
+    expect(player).toContain("btn('Ukaž mi cvik', 'btn', showDrill)");
+    // uloží fázi, čas i úder a vrátí je beze změny
+    expect(player).toContain('const snap = { phase, t, beat, cdLast, curPass, wf, slow, fw, fwSerial, fwZone, hold,');
+    expect(player).toContain('({ phase, t, beat, cdLast, curPass, wf, slow, fw, fwSerial, fwZone, hold } = s);');
+    // ukázka z pauzy je bez hlasu (again = true), nenuluje hlášky ani postup a nikdy nespustí odpočet
+    const show = player.slice(player.indexOf('function showDrill()'), player.indexOf('function endPeek()'));
+    expect(show).toContain("enter('preview', true, false);");
+    expect(show).not.toMatch(/say\(|sayGroup\(|done\+\+|finish\(/);
+    expect(player).toContain('if (!peek) said = { almost: false, praise: 0, next: false };');
+    expect(player).toContain('if (!peek) setSeg(0);');
+    expect(player).toContain("if (peek) { if (t >= pvMs) enter('preview', true, slow); }");
+    // každá cesta ven (OK, Zpět, dotyk, odchod na pozadí, Pokračovat) jde přes setPaused, které stav nejdřív vrátí
+    const sp = player.slice(player.indexOf('function setPaused('), player.indexOf('function togglePauseMenu'));
+    expect(sp.indexOf('if (peek) endPeek();')).toBeGreaterThan(0);
+    expect(sp.indexOf('if (peek) endPeek();')).toBeLessThan(sp.indexOf('paused = p;'));
+    expect(sp).toContain("if (!quiet && !fromPeek) sayGroup('pause'");
+    expect(player).toContain("ctlBtn('Zpět do pauzy', () => setPaused(true, true), pk, false);");
+    expect(player).toContain("ctlBtn('▶ Pokračovat', () => setPaused(false), pk);");
+    // hotové cviky se počítají jen na jednom místě, při vstupu do odpočinku
+    expect(player.match(/done\+\+/g)).toHaveLength(1);
+  });
   it('práce nohou běží jen v ukázce; samotné cvičení, odpočet a hlas zůstávají na původním kódu', () => {
     expect(player).toMatch(/fw = p === 'preview' \? footworkFor\(/);
     expect(player).toContain('slow, wholeCycle: !!fw,'); // pomalá ukázka práce nohou se nesmí useknout
