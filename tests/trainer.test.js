@@ -99,6 +99,7 @@ describe('buildWorkout', () => {
     // Dvě pevné skupiny cviků, které se nepřekrývají. V historii je vždy jen jedna z nich; druhá je „nikdy necvičená“.
     // Čas i náhoda jsou pevné (jeden generátor pro všechny losy), takže výsledek je pokaždé stejný.
     const A = ['sole-taps', 'forward-back']; const B = ['diag-both', 'drag-back'];
+    const seen = {}; // kolikrát který cvik padl, napříč oběma směry
     const now = 1e12; const rng = seeded(30665851); // se stejným semínkem původní podoba testu selhala
     expect(A.filter((id) => B.includes(id))).toEqual([]);
     const count = (recentIds) => {
@@ -107,13 +108,17 @@ describe('buildWorkout', () => {
       many(() => {
         const ids = buildWorkout(4, 3, full, 2, 'right', { history, rng, now }).map((d) => d.id);
         hits.A += A.filter((id) => ids.includes(id)).length; hits.B += B.filter((id) => ids.includes(id)).length;
+        [...A, ...B].forEach((id) => { if (ids.includes(id)) seen[id] = (seen[id] || 0) + 1; });
       });
       return hits;
     };
     const afterA = count(A); // včera se cvičila skupina A
     const afterB = count(B); // a obráceně: včera skupina B
-    // všechny čtyři cviky jsou na plné podložce dostupné (jinak by test nic neříkal)
-    for (const n of [afterA.A, afterA.B, afterB.A, afterB.B]) expect(n).toBeGreaterThan(0);
+    // každý ze čtyř cviků existuje a na plné podložce opravdu padá (jinak by test nic neříkal)
+    for (const id of [...A, ...B]) {
+      expect(allDrills().some((d) => d.id === id), id).toBe(true);
+      expect(seen[id] || 0, id).toBeGreaterThan(0);
+    }
     expect(afterA.B, JSON.stringify(afterA)).toBeGreaterThan(afterA.A * 1.5);
     expect(afterB.A, JSON.stringify(afterB)).toBeGreaterThan(afterB.B * 1.5);
   });
