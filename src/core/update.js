@@ -100,8 +100,9 @@ export async function snooze(version, now = Date.now()) { await saveState({ snoo
 /** Otevře oficiální odkaz (APK nebo stránku vydání) mimo aplikaci: v Androidu ho převezme systémový prohlížeč. */
 export function openExternal(url) {
   if (!/^https:\/\/github\.com\//.test(url)) return false;
-  const w = window.open(url, '_blank', 'noopener');
-  if (!w && native) window.location.href = url;
+  // právě jedno otevření: window.open s „noopener“ vrací vždy null, takže se podle výsledku nedá rozhodovat.
+  // V aplikaci pro Android předá Capacitor cizí adresu systémovému prohlížeči; na webu se otevře nová záložka.
+  if (native) window.location.href = url; else window.open(url, '_blank', 'noopener');
   return true;
 }
 
@@ -140,10 +141,10 @@ let applying = false;
  */
 export async function webApply() {
   if (applying) return 'busy';
+  applying = true; // hned, ještě před dotazem na service worker: ani dva rychlé stisky neprojdou souběžně
   const w = await webWaiting();
-  if (!w || !webReg.waiting) return 'none';
-  if (w.windows > 1) return 'windows';
-  applying = true;
+  if (!w || !webReg.waiting) { applying = false; return 'none'; }
+  if (w.windows > 1) { applying = false; return 'windows'; }
   let done = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done) { done = true; window.location.reload(); } });
   setTimeout(() => { applying = false; }, 10000); // kdyby se nová verze nezapnula, půjde to zkusit znovu

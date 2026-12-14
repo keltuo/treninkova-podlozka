@@ -240,8 +240,11 @@ describe('zapojení', () => {
     expect(core).toContain("webReg.waiting.postMessage({ type: 'skipWaiting' });");
     // jiné otevřené okno (může v něm běžet trénink) a opakovaný stisk novou verzi nezapnou
     expect(core).toContain("if (applying) return 'busy';");
-    expect(core).toContain("if (w.windows > 1) return 'windows';");
-    expect(core.indexOf("if (w.windows > 1) return 'windows';")).toBeLessThan(core.indexOf("postMessage({ type: 'skipWaiting' })"));
+    expect(core).toContain("if (w.windows > 1) { applying = false; return 'windows'; }");
+    expect(core.indexOf("if (w.windows > 1) { applying = false; return 'windows'; }")).toBeLessThan(core.indexOf("postMessage({ type: 'skipWaiting' })"));
+    expect(core.indexOf('applying = true;')).toBeLessThan(core.indexOf('const w = await webWaiting();')); // zámek ještě před čekáním
+    // odkaz se otevře právě jednou
+    expect(core).toContain("if (native) window.location.href = url; else window.open(url, '_blank', 'noopener');");
     const sw = read('src/pwa/sw.js');
     expect(sw).toContain("if (d && d.type === 'skipWaiting') { self.skipWaiting(); return; }");
     expect(sw).toContain("if (d && d.type === 'version')");
