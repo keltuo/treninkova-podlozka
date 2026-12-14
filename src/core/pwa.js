@@ -1,6 +1,7 @@
 // Webová aplikace (PWA): registrace service workeru, aby šla aplikace nainstalovat a běžela bez internetu.
 // Jen na webu přes HTTPS (nebo localhost). V Android aplikaci, při vývoji a při otevření ze souboru (file://) se nic neregistruje.
 import { Capacitor } from '@capacitor/core';
+import { setWebRegistration } from './update.js';
 
 export function initPwa() {
   if (import.meta.env.DEV || Capacitor.isNativePlatform() || !('serviceWorker' in navigator) || !window.isSecureContext) return;
@@ -11,7 +12,7 @@ export function initPwa() {
 
   const start = async () => {
     try {
-      await navigator.serviceWorker.register('./sw.js');
+      setWebRegistration(await navigator.serviceWorker.register('./sw.js')); // Rodiče → Aktualizace pozná čekající novou verzi
       const reg = await navigator.serviceWorker.ready;
       // hlasy Trenéra dotáhnout na pozadí, ať jde trénovat i offline; při zapnuté úspoře dat se uloží jen ty, které zazní
       const saveData = navigator.connection && navigator.connection.saveData;

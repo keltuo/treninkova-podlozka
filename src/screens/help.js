@@ -58,7 +58,7 @@ export function helpSections() {
     ], 'cards', 'cards', 'Kde najdete své odměny'],
     ['Rodiče a záloha', [
       'Na výběru hráčů zvolte Rodiče. Poprvé zadejte dvakrát stejný čtyřmístný PIN.',
-      'V části Trénink nastavte podložku, délku, tempo a zvuk.',
+      'V části Trénink nastavte podložku, délku, tempo a zvuk. V části Aktualizace zjistíte, jestli vyšla nová verze.',
       'V části Data a zabezpečení zvolte Zálohovat do souboru. Na novém zařízení použijte Obnovit ze souboru.',
     ], 'parent', 'gear', 'Nastavení a přenos dat'],
     ['Report trenérovi', [

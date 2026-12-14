@@ -29,7 +29,7 @@ Trenér hlasem říká, kam s míčem, hráč sbírá hvězdy, odměny a sběrat
 
 Odkaz vytvoří hotového ukázkového hráče **Jakuba** (číslo 24, česká reprezentace) s trochou postupu, takže si můžete rovnou projít týdenní lištu, odměny, sběratelské karty i zápas. Spusťte **Trénink**, nechte si říct, kam s míčem, a postavte podložku před obrazovku.
 
-- Všechna data zůstávají jen ve vašem prohlížeči a nikam se neodesílají.
+- Všechna data zůstávají jen ve vašem zařízení a nikam se neodesílají. Aplikace se jen jednou denně anonymně zeptá, jestli vyšla nová verze; jde to vypnout v Rodičích.
 - Pokud už v prohlížeči nějaké hráče máte, demo je nepřepíše.
 - Zvuk se spustí po prvním klepnutí na stránku.
 

@@ -9,6 +9,7 @@ import { exportBackup, importBackup, backupFileName, describeReport } from '../d
 import { saveTextFile, pickTextFile } from '../core/files.js';
 import { LEVEL_NAMES } from '../domain/trainer.js';
 import { applyTheme } from '../ui/theme.js';
+import { updatePanel } from '../ui/UpdatePanel.js';
 
 // ---- PIN rodičů: žádný výchozí; při prvním vstupu do Rodičů si ho rodič vytvoří; při zapomenutí se obnoví po vyřešení kontrolního příkladu ----
 export const pinOf = (s) => (s.pinCustom && s.pin ? s.pin : null);
@@ -290,10 +291,12 @@ export default function parent(_p, { go }) {
     const bkMsg = h('div', 'muted', 'Záloha uloží hráče, historii a vlastní tréninky do souboru. Obnova je sloučí s daty v tomto zařízení, nic nesmaže.');
     bkMsg.style.fontSize = u(1.5);
     const say2 = (text, bad) => { bkMsg.textContent = text; bkMsg.style.color = bad ? '#FF6B6B' : 'var(--c-sun)'; };
-    const backup = btn('Zálohovat do souboru', 'btn', async () => {
-      try { const how = await saveTextFile(backupFileName(), await exportBackup()); say2(how === 'shared' ? 'Záloha je připravená, vyberte, kam ji uložit nebo poslat.' : 'Záloha je uložená ve stažených souborech.'); }
-      catch (e) { say2('Zálohu se nepodařilo uložit.', true); }
-    });
+    // stejnou zálohu nabízí i panel Aktualizace před stažením nové verze
+    const backupNow = async (report) => {
+      try { const how = await saveTextFile(backupFileName(), await exportBackup()); report(how === 'shared' ? 'Záloha je připravená, vyberte, kam ji uložit nebo poslat.' : 'Záloha je uložená ve stažených souborech.'); }
+      catch (e) { report('Zálohu se nepodařilo uložit.', true); }
+    };
+    const backup = btn('Zálohovat do souboru', 'btn', () => backupNow(say2));
     const restore = btn('Obnovit ze souboru', 'btn', async () => {
       try {
         const text = await pickTextFile();
@@ -337,7 +340,9 @@ export default function parent(_p, { go }) {
     };
     await drawCw(); pCustom.append(cw);
 
-    el.append(head, top, pPlayers, pCustom, pData);
+    const pUpdate = updatePanel({ panel, row, seg, backupNow, s });
+
+    el.append(head, top, pPlayers, pCustom, pData, pUpdate);
     exit.focus();
   })();
   return el;

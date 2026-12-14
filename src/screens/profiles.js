@@ -1,4 +1,5 @@
 import { h, btn, u, jerseyEl, icon, KIT_STYLES } from '../ui/dom.js';
+import { updateDot } from '../core/update.js';
 import { faceChooser, lookToggle } from '../ui/faces.js';
 import { listProfiles, createProfile, saveProfile, getProfile, COLORS, profileLevel } from '../domain/profiles.js';
 import { sfx } from '../core/audio.js';
@@ -39,6 +40,13 @@ export default function profiles(_p, { go }) {
     row.append(add, guest);
     const parent = btn(`${icon('lock')}Rodiče`, 'btn', () => go('pin', { next: 'parent' }));
     parent.style.minHeight = u(5.6); parent.style.fontSize = u(1.9); parent.style.opacity = 0.85;
+    // nová verze aplikace: jen tečka, podrobnosti jsou až za PINem v Rodičích
+    updateDot().then((on) => {
+      if (!on || !parent.isConnected) return;
+      const dot = h('span', ''); dot.dataset.updateDot = '';
+      dot.style.cssText = `width:${u(1.1)};height:${u(1.1)};border-radius:50%;background:var(--c-sun);flex:none;box-shadow:0 0 ${u(1)} rgba(var(--acc-rgb),.8)`;
+      parent.append(dot); parent.setAttribute('aria-label', 'Rodiče, je dostupná nová verze aplikace');
+    });
     // nápověda pro nové rodiče: co je potřeba, jak trénink probíhá a jak aplikaci dostat do televize
     const how = btn(`${icon('info')}Jak to funguje?`, 'btn', () => go('help'));
     how.style.minHeight = u(5.6); how.style.fontSize = u(1.9); how.style.opacity = 0.85;

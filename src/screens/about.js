@@ -25,7 +25,7 @@ export default function about(_p, { back }) {
   const bk = btn(`${icon('back')}Zpět`, 'btn-primary', () => back(), { auto: true });
   bk.style.minHeight = u(6); bk.style.fontSize = u(2.1);
   head.append(ttl, bk);
-  const intro = h('div', 'muted', 'Bezplatná nekomerční aplikace pro trénink s fotbalovou podložkou. Všechna data zůstávají v zařízení, nic se nikam neodesílá. Autor: <b style="color:#fff">Jakub Uhlíř</b>.');
+  const intro = h('div', 'muted', 'Bezplatná nekomerční aplikace pro trénink s fotbalovou podložkou. Všechna data zůstávají v zařízení. Aplikace se jen jednou denně zeptá GitHubu, jestli vyšla nová verze; neposílá přitom žádné údaje a jde to vypnout v Rodičích. Autor: <b style="color:#fff">Jakub Uhlíř</b>.');
   intro.style.fontSize = u(1.7);
   const ver = h('div', 'eyebrow'); ver.textContent = versionLabel(); // podle tohoto řádku se pozná, co je v zařízení nahrané
   el.append(head, intro, ver);

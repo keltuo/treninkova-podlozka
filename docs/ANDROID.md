@@ -50,6 +50,19 @@ S těmito hodnotami GitHub při vydání staví ostrou variantu (release). Bez n
 
 Kdo má nainstalovanou verzi podepsanou jiným klíčem, musí ji jednou odinstalovat. Postup si předtím uloží v Rodiče → Data a zabezpečení → Zálohovat do souboru.
 
+## Aktualizace z aplikace
+
+Aplikace v Rodiče → Aktualizace nabízí novější stabilní vydání z GitHubu. Aby se APK nabídlo ke stažení přes nainstalovanou aplikaci, musí sedět:
+
+- vydání není koncept ani předběžné a jeho značka má tvar `vX.Y.Z`,
+- příloha se jmenuje přesně `treninkova-podlozka.apk` (ladicí sestavení má `treninkova-podlozka-debug.apk` a vydání je předběžné),
+- popis vydání končí řádkem `<!-- update: {...} -->` s balíčkem, číslem verze, variantou a otiskem podpisu. Řádek píše CI (`scripts/release-notes.mjs`) z údajů přečtených ze skutečného APK (`aapt2 dump badging`, `apksigner verify --print-certs`); když nesedí s verzí nebo značkou, vydání se nevytvoří,
+- nainstalovaná aplikace má stejný balíček a stejný otisk podpisu, není ladicí a má nižší číslo verze.
+
+Je to předběžná kontrola, aby rodič nestahoval soubor, který nepůjde nainstalovat. Samotný soubor ověří Android při instalaci: jiný podpis nebo nižší verzi odmítne a stávající aplikaci i data nechá být. Aplikace sama nic neinstaluje a nemá oprávnění instalovat balíčky; stažení předá prohlížeči.
+
+Vydání starší než tato funkce (do 1.5.0 včetně) řádek v popisu nemají, takže se z nich přímé stažení nenabídne.
+
 ## Windows a diakritika v cestě
 
 Gradle neumí cesty s diakritikou. Pomůže ASCII alias disku:

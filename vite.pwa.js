@@ -28,9 +28,10 @@ export function listFiles(outDir) {
 }
 
 /** Doplní do šablony service workeru seznam souborů. */
-export function renderSw(template, files) {
+export function renderSw(template, files, version = '') {
   const core = Object.keys(files).filter(isCore);
-  const out = template.replace('/*__FILES__*/{}', JSON.stringify(files)).replace('/*__CORE__*/[]', JSON.stringify(core));
+  const out = template.replace('/*__FILES__*/{}', JSON.stringify(files)).replace('/*__CORE__*/[]', JSON.stringify(core))
+    .replace("/*__VERSION__*/''", JSON.stringify(String(version)));
   if (out === template || !out.includes(JSON.stringify(core))) throw new Error('vite.pwa.js: šablona service workeru nemá očekávané značky');
   return out;
 }
@@ -44,7 +45,7 @@ export default function pwa() {
     closeBundle() {
       if (!fs.existsSync(path.join(outDir, 'index.html'))) return; // build selhal dřív
       const files = listFiles(outDir);
-      fs.writeFileSync(path.join(outDir, 'sw.js'), renderSw(fs.readFileSync(TEMPLATE, 'utf8'), files));
+      fs.writeFileSync(path.join(outDir, 'sw.js'), renderSw(fs.readFileSync(TEMPLATE, 'utf8'), files, JSON.parse(fs.readFileSync('package.json', 'utf8')).version));
       const core = Object.keys(files).filter(isCore);
       const mb = (list) => (list.reduce((a, p) => a + fs.statSync(path.join(outDir, p)).size, 0) / 1048576).toFixed(1);
       console.log(`PWA: sw.js, ${Object.keys(files).length} souborů (${mb(Object.keys(files))} MB), při instalaci ${core.length} (${mb(core)} MB)`);

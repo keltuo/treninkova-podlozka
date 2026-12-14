@@ -5,9 +5,11 @@
 // se znovu stáhnou jen změněné soubory a staré kopie se při aktivaci smažou.
 //   CORE   = stáhne se hned při instalaci (kód, styly, písma, grafika rozhraní, efekty, hudba, pokyny ukázek)
 //   ostatní = uloží se při prvním použití (fotky karet, loga klubů); zbývající hlasy Trenéra si stránka vyžádá na pozadí zprávou „warm“
-// Nová verze se zapne až po zavření všech oken aplikace, aby se za běhu nemíchal starý a nový kód.
+// Nová verze se zapne až po zavření všech oken aplikace, aby se za běhu nemíchal starý a nový kód,
+// nebo dřív na přání rodiče (Rodiče → Aktualizace, zpráva „skipWaiting“; stránka se hned načte znovu).
 const FILES = /*__FILES__*/{};
 const CORE = /*__CORE__*/[];
+const VERSION = /*__VERSION__*/''; // verze aplikace, ze které tento service worker je (package.json)
 
 const scope = new URL(self.registration.scope);
 // Mezipaměť je společná pro celý server, proto má v názvu adresu aplikace: druhá kopie aplikace na stejném serveru
@@ -104,6 +106,13 @@ self.addEventListener('fetch', (e) => {
 // stránka po načtení požádá o dotažení hlasů Trenéra: { type: 'warm', prefix: 'audio/voice/' }
 self.addEventListener('message', (e) => {
   const d = e.data;
+  // Rodiče → Aktualizace: dotaz čekající verze na její číslo a pokyn, ať se zapne hned (stránka se pak sama načte znovu)
+  // odpověď nese i počet otevřených oken aplikace: je-li jich víc, stránka novou verzi nezapne (jinde může běžet trénink)
+  if (d && d.type === 'version') {
+    if (e.ports && e.ports[0]) e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => e.ports[0].postMessage({ version: VERSION, windows: list.length }), () => e.ports[0].postMessage({ version: VERSION, windows: 1 })));
+    return;
+  }
+  if (d && d.type === 'skipWaiting') { self.skipWaiting(); return; }
   if (!d || d.type !== 'warm' || typeof d.prefix !== 'string' || !d.prefix) return;
   e.waitUntil(fill(Object.keys(FILES).filter((p) => p.startsWith(d.prefix)), false));
 });

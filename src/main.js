@@ -6,6 +6,7 @@ import { register, go } from './core/router.js';
 import { setVolume, setVoiceStyle, setVoiceIndex, setVoiceMode } from './core/audio.js';
 import { settings } from './storage/index.js';
 import { setMatVariants } from './config/mats.js';
+import { checkOnStart } from './core/update.js';
 import profiles, { createProfileScreen } from './screens/profiles.js';
 import home from './screens/home.js';
 import player from './screens/player.js';
@@ -69,6 +70,8 @@ async function boot() {
     if (shot) { const m = await import('./dev/shots.js'); await m.run(shot); return; }
   }
   go('intro');
+  // nové vydání: tichá kontrola na pozadí až po startu, nejvýše jednou denně; výsledek se ukáže jen jako tečka u Rodičů
+  setTimeout(() => { checkOnStart(); }, 4000);
 }
 boot();
 
