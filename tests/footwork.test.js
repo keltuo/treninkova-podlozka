@@ -483,13 +483,13 @@ describe('zapojení do přehrávače a do aplikace', () => {
     // uloží fázi, čas i úder a vrátí je beze změny
     expect(player).toContain('const snap = { phase, t, beat, cdLast, curPass, wf, slow, fw, fwSerial, fwZone, hold,');
     expect(player).toContain('({ phase, t, beat, cdLast, curPass, wf, slow, fw, fwSerial, fwZone, hold } = s);');
-    // ukázka z pauzy je bez hlasu (again = true), nenuluje hlášky ani postup a nikdy nespustí odpočet
+    // ukázka z pauzy vynechá úvodní větu (again = true), nenuluje hlášky ani postup a nikdy nespustí odpočet
     const show = player.slice(player.indexOf('function showDrill()'), player.indexOf('function endPeek()'));
     expect(show).toContain("enter('preview', true, false);");
     expect(show).not.toMatch(/say\(|sayGroup\(|done\+\+|finish\(/);
     expect(player).toContain('if (!peek) said = { almost: false, praise: 0, next: false };');
     expect(player).toContain('if (!peek) setSeg(0);');
-    expect(player).toContain("if (peek || demo) { if (t >= pvMs) enter('preview', true, slow); }");
+    expect(player).toContain("if (peek || demo) { if (t >= pvMs) enter('preview', true, slow, true); }");
     // každá cesta ven (OK, Zpět, dotyk, odchod na pozadí, Pokračovat) jde přes setPaused, které stav nejdřív vrátí
     const sp = player.slice(player.indexOf('function setPaused('), player.indexOf('function togglePauseMenu'));
     expect(sp.indexOf('if (peek) endPeek();')).toBeGreaterThan(0);
@@ -520,10 +520,10 @@ describe('zapojení do přehrávače a do aplikace', () => {
     expect(open).toContain("head.style.display = 'none'; body.style.display = 'none';");
     expect(open).toContain('setAwake(true);');
     expect(open).toContain('setAwake(false);');
-    // přehrávač v režimu ukázky: bez hlasu a hudby, bez odpočtu a výsledku, OK i Zpět zavírají
+    // přehrávač v režimu ukázky: bez hudby, bez odpočtu a výsledku, OK i Zpět zavírají
     expect(player).toContain("} else { playMusic('bg_main'); enter('preview'); }");
-    expect(player).toContain("if (!demo) document.addEventListener('visibilitychange', onHide);");
-    expect(player).toContain('function closeDemo() { clearInterval(timer); demo.close(); }');
+    expect(player).toContain("document.addEventListener('visibilitychange', onHide);");
+    expect(player).toMatch(/function closeDemo\(\) \{\s*silence\(\);[^}]*clearInterval\(timer\);\s*demo.close\(\);/);
     expect(player).toContain('onBack(demo ? closeDemo : togglePauseMenu);');
     expect(player).toContain("if (!e.repeat) closeDemo();");
     expect(player).toContain("if (!paused && !demo) setPaused(true);");

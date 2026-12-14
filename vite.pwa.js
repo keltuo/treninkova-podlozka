@@ -7,9 +7,10 @@ import crypto from 'node:crypto';
 const TEMPLATE = 'src/pwa/sw.js';
 const SKIP = /(^|\/)(sw\.js|\.DS_Store|[^/]+\.md)$/; // sám sebe a dokumentaci, která se do buildu kopíruje s obrázky a zvuky
 
-/** Stáhnout hned při instalaci: kód, styly, písma (woff2), grafika rozhraní, efekty, hudba, ikony. Ostatní až při použití. */
+/** Stáhnout hned při instalaci: kód, styly, písma (woff2), grafika rozhraní, efekty, hudba, ikony, pokyny ukázek. Ostatní až při použití. */
 export const isCore = (p) => p === 'index.html' || p === 'app.webmanifest' || p === 'manifest.json'
   || (p.startsWith('assets/') && !p.endsWith('.woff'))
+  || /^audio\/voice\/trener\/(fw_|task_)/.test(p)
   || p.startsWith('img/art/') || p.startsWith('icons/') || p.startsWith('audio/sfx/') || p.startsWith('audio/music/');
 
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

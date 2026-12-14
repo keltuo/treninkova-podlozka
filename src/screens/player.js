@@ -1,19 +1,22 @@
 import { createMatView } from '../ui/MatView.js';
 import { h, btn, u, icon, jerseyEl } from '../ui/dom.js';
-import { say, sayGroup, stopVoice, voiceBusy, sfx, playMusic, stopMusic, pauseMusic, resumeMusic, getVolume, setVolume } from '../core/audio.js';
+import { getVoiceMode, say, sayGroup, stopVoice, voiceBusy, sfx, playMusic, stopMusic, pauseMusic, resumeMusic, getVolume, setVolume } from '../core/audio.js';
 import { settings, musicTogglePatch } from '../storage/index.js';
 import { REST_SEC, beatMs, TYPE_NAMES, drillType, weakFootOf, tempoLabel } from '../domain/trainer.js';
 import { patternFor, directionKey, zonePoint } from '../config/mats.js';
 import { createFootworkView } from '../ui/FootworkView.js';
+import { instructionKey, advancePreview } from '../domain/instructions.js';
 import { footworkFor, stepAt, nextStepTime, demoPlan } from '../domain/footwork.js';
 
 // Přehrávač tréninku: ukázka → 3-2-1-hraj → zóny v tempu → pauza → další cvik. OK = pauza, Back = nabídka ukončení.
 // V pauze jde tlačítkem „Ukaž mi cvik“ pustit ukázku právě běžícího cviku; trénink mezitím stojí a po návratu pokračuje, kde přestal.
 // Cviky s polem "footwork" mají v ukázce práci nohou (obě chodidla, dotyk, dráha) a jde ji zpomalit, pustit znovu, zastavit a krokovat.
 // S parametrem demo ({ close }) je to jen ukázka jednoho cviku z katalogu („Vyzkoušet cvik“): opakuje se bez časového limitu,
-// bez hlasu, hudby, odpočtu a výsledku; nic se nikam nezapisuje. OK, Zpět i tlačítko Zavřít volají demo.close().
+// bez hudby, odpočtu a výsledku; nic se nikam nezapisuje. OK, Zpět i tlačítko Zavřít volají demo.close().
 // HUD: nahoře dres hráče + název cviku + segmentový postup tréninku + časovač; uprostřed podložka; dole fáze a nápověda.
 const PREVIEW_SEC = 6;
+// Volba hráče přežije zavření katalogu, ale nemění rodičovské nastavení ani uložený profil.
+const mutedProfiles = new Set();
 
 export default function player({ profile, workout, mat: matCfg, tempoMul = 1, demo = null }, { go, onBack }) {
   const el = h('section', 'screen');
@@ -108,7 +111,12 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     ctlBtn('Zpět do pauzy', () => setPaused(true, true), pk, false);
     ctlBtn('▶ Pokračovat', () => setPaused(false), pk);
   }
-  foot.append(pill, ctl, pk, hint);
+  const voiceButton = ctlBtn('', toggleInstructions, foot);
+  voiceButton.setAttribute('aria-label', 'Hlas v ukázce');
+  voiceButton.setAttribute('aria-keyshortcuts', '0');
+  foot.append(pill, ctl, voiceButton, pk, hint);
+  foot.style.flexWrap = 'wrap';
+  foot.style.gap = u(0.5);
 
   if (wide) {
     const col = (align) => { const c = h('div', 'flex flex-col'); c.style.cssText = `flex:1 1 0;min-width:0;justify-content:space-between;align-items:${align}`; return c; };
@@ -209,9 +217,42 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     beats: fw ? fw.beats : (drillType(d) === 'jump' ? (d.sides || ['left', 'right']).length : Math.max(2, pat(d).length)),
     slow, wholeCycle: !!fw, minMs: PREVIEW_SEC * 1000,
   });
+  // Ztišení platí jen pro pokyny této ukázky, ne pro povely v tréninku.
+  let muted = mutedProfiles.has(profile.id);
+  let afterSpeech = 0;
+  let speaking = false;
+  const canSpeak = () => getVoiceMode() === 'voice' && getVolume('voice') > 0;
+  const guided = () => !!(demo || peek || slow || hold);
+  function paintVoice() {
+    voiceButton.style.display = phase === 'preview' && guided() && canSpeak() ? '' : 'none';
+    const shortcut = window.innerWidth >= 1000 ? '0 · ' : '';
+    voiceButton.textContent = shortcut + (muted ? 'Hlas vypnutý' : 'Hlas zapnutý');
+    voiceButton.setAttribute('aria-pressed', String(!muted));
+  }
+  function silence() {
+    afterSpeech = 0;
+    if (speaking && voiceBusy()) stopVoice();
+    speaking = false;
+  }
+  function narrate() {
+    if (phase !== 'preview' || !guided() || muted || !canSpeak() || document.hidden) return;
+    const key = instructionKey(drill(), fw, fwSerial);
+    if (!key) return;
+    afterSpeech = 0;
+    stopVoice();
+    say(key, { kind: 'phrase' });
+    speaking = true;
+  }
+  function toggleInstructions() {
+    muted = !muted;
+    if (muted) mutedProfiles.add(profile.id); else mutedProfiles.delete(profile.id);
+    if (muted) silence(); else narrate();
+    paintVoice();
+  }
   const paintDemo = () => { // popisek fáze a tlačítka ukázky
     const base = hold ? 'Ukázka stojí' : slow ? 'Ukázka pomalu' : 'Ukázka';
     setPill(fw && fwSerial >= 0 ? `${base} · krok ${(fwSerial % fw.steps.length) + 1}/${fw.steps.length}` : base, false);
+    paintVoice();
     bHold.textContent = hold ? '↓ Hrát' : '↓ Stop';
   };
   const fwActive = () => !!fw && phase === 'preview' && !paused;
@@ -227,12 +268,14 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     step(0);
   }
 
-  function enter(p, again = false, slowAgain = again) {
+  function enter(p, again = false, slowAgain = again, loop = false) {
+    silence();
     phase = p; slow = p === 'preview' && again && slowAgain;
     t = 0; beat = -1; cdLast = 4; curPass = 0; wf = null; mat.reset();
     fwView.hide(); hold = false; fwSerial = -1; fwZone = null;
     const d = drill();
     fw = p === 'preview' ? footworkFor(d, matCfg, pat(d), profile.hand) : null;
+    paintVoice();
     ctl.style.display = fw || demo ? 'flex' : 'none'; // ukázka z katalogu má Pomalu a Znovu i u cviků bez práce nohou
     bHold.style.display = bStep.style.display = fw ? '' : 'none';
     hint.textContent = demo ? (fw ? 'OK = zavřít' : 'OK = zavřít · ↑ = pomalu') : peek ? (fw ? 'OK = zpět do pauzy' : 'OK = zpět do pauzy · ↑ = pomalu') : p === 'preview' && !fw ? 'OK = pauza · ↑ = ukázat pomalu · Zpět = konec' : 'OK = pauza · Zpět = konec';
@@ -249,6 +292,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
       task.textContent = d.info || '';
       // Trenér řekne název cviku a co má hráč dělat; slabší noha se připomene jen nakrátko
       if (!again) { say(`drill_${d.id}`, { kind: 'phrase' }); say(`task_${d.id}`, { kind: 'phrase' }); if (d.foot === weakFootOf(profile.hand)) sayGroup('weak'); }
+      if (guided() && !loop) { stopVoice(); if (!fw) narrate(); }
       paintDemo(); big.textContent = ''; setArc(1); if (!peek) setSeg(0);
     } else if (p === 'countdown') { setPill('Připrav se', false); task.textContent = ''; }
     else if (p === 'play') { setPill('Hraj!', true); }
@@ -260,20 +304,32 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   }
 
   function step(dt) {
-    if (!(phase === 'preview' && hold)) t += dt; // zastavená ukázka nečerpá čas (hlas dobíhá dál)
+    if (phase !== 'preview') t += dt;
     const d = drill();
     if (phase === 'preview') {
       // ukázka proběhne dvakrát (po sobě, od začátku)
       const { bm, passMs, passes, pvMs } = previewPlan(d);
+      if (speaking && !voiceBusy()) {
+        speaking = false;
+        // Při pomalé ukázce nech po větě čas na zopakování pohybu.
+        if (slow && fw && !hold) afterSpeech = 800;
+      }
+      if (!hold) {
+        const gap = Math.min(dt, afterSpeech);
+        afterSpeech -= gap;
+        t = advancePreview(t, dt - gap, fw, bm, passMs, speaking);
+      }
       const pass = Math.min(passes - 1, Math.floor(t / passMs));
       if (pass !== curPass) { curPass = pass; beat = -1; wf = null; mat.reset(); fwView.hide(); fwSerial = -1; fwZone = null; }
       if (fw) { // práce nohou: kroky místo úderů, oba průchody stejně dlouhé jako dosud
-        const st = stepAt(fw, t - pass * passMs, bm);
+        const position = guided() ? Math.min(t, pvMs - 0.01) : t;
+        const st = stepAt(fw, position - pass * passMs, bm);
         if (st.serial !== fwSerial) {
           fwSerial = st.serial; const sp = fw.steps[st.index];
           fwView.show(sp, Math.min(1400, sp.dur * bm * 0.85));
           mat.hint(fwZone, sp.zone); fwZone = sp.zone;
           task.textContent = sp.text;
+          narrate();
           paintDemo();
         }
       } else {
@@ -282,7 +338,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
       }
       setArc(1 - t / pvMs);
       // odpočet začne, až dozní věty (nic se neusekne); nejvýš 7 s navíc
-      if (peek || demo) { if (t >= pvMs) enter('preview', true, slow); } // ukázka z pauzy i z katalogu se opakuje, dokud ji hráč nezavře; odpočet nespouští
+      if (peek || demo) { if (t >= pvMs) enter('preview', true, slow, true); } // ukázka z pauzy i z katalogu se opakuje, dokud ji hráč nezavře; odpočet nespouští
       else if (t >= pvMs && (!voiceBusy() || t >= pvMs + 7000)) enter('countdown');
     } else if (phase === 'countdown') {
       const n = 3 - Math.floor(t / 1000);
@@ -323,9 +379,14 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   }
 
   // Konec ukázky z katalogu: zastaví časovač a vrátí řízení katalogu (ten obnoví výběr, posun i fokus).
-  function closeDemo() { clearInterval(timer); demo.close(); }
+  function closeDemo() {
+    silence();
+    document.removeEventListener('visibilitychange', onHide);
+    clearInterval(timer);
+    demo.close();
+  }
 
-  // „Ukaž mi cvik“ z pauzy: uloží stav tréninku (fázi, čas, úder, vzhled) a pustí ukázku téhož cviku bez hlasu.
+  // „Ukaž mi cvik“ z pauzy: uloží stav tréninku (fázi, čas, úder, vzhled) a pustí ukázku téhož cviku s pokyny.
   // Trénink mezitím stojí: čas, hotové cviky ani hlášky se nemění. Zpět do pauzy i Pokračovat stav vrátí (endPeek).
   function showDrill() {
     if (!paused || peek) return;
@@ -352,9 +413,11 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   }
 
   function setPaused(p, quiet = false) {
+    silence();
     const fromPeek = !!peek;
     if (peek) endPeek();
     paused = p;
+    paintVoice();
     if (overlay) { overlay.remove(); overlay = null; }
     if (!p) { last = performance.now(); onBack(togglePauseMenu); resumeMusic(); sayGroup('resume'); return; } // hudba mohla ztichnout odchodem na pozadí
     if (!quiet && !fromPeek) sayGroup('pause', { kind: 'urgent' });
@@ -386,15 +449,23 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   // aby neběžel naprázdno. Po návratu čeká na „Pokračovat“ a do té doby zůstává ticho (hudbu pustí až setPaused(false)).
   function onHide() {
     if (!el.isConnected) return document.removeEventListener('visibilitychange', onHide); // obrazovku mezitím nahradila jiná
+    if (demo) {
+      if (document.hidden) silence(); else narrate();
+      return;
+    }
     if (document.hidden) { if (!paused) setPaused(true, true); stopVoice(); pauseMusic(); }
   }
-  if (!demo) document.addEventListener('visibilitychange', onHide);
+  document.addEventListener('visibilitychange', onHide);
 
   // OK (Enter) mimo tlačítka = pauza; ovladač nemá žádný fokusovaný prvek, ale tělo reaguje
   el.tabIndex = 0;
   el.addEventListener('keydown', (e) => {
     if (demo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) closeDemo(); } // držené OK z katalogu ukázku hned nezavře
     else if ((e.key === 'Enter' || e.key === ' ') && !paused) { e.preventDefault(); setPaused(true); }
+    else if (e.key === '0' && !paused && phase === 'preview' && guided() && canSpeak()) {
+      e.preventDefault();
+      if (!e.repeat) toggleInstructions();
+    }
     else if (e.key === 'ArrowUp' && !paused && phase === 'preview') { e.preventDefault(); enter('preview', true); }
     else if ((fwActive() || demo) && e.key === 'ArrowLeft') { e.preventDefault(); demoReplay(); }
     else if (fwActive() && e.key === 'ArrowDown') { e.preventDefault(); demoHold(); }
@@ -408,9 +479,9 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   onBack(demo ? closeDemo : togglePauseMenu);
   const timer = setInterval(() => {
     const now = performance.now(); const dt = now - last; last = now;
-    if (!paused) step(Math.min(dt, 250));
+    if (!paused && !(demo && document.hidden)) step(Math.min(dt, 250));
   }, 80);
-  if (demo) { // jen ukázka: bez hudby a hlasu, bez postupu tréninku a časovače
+  if (demo) { // jen ukázka: bez hudby, bez postupu tréninku a časovače
     segs.style.visibility = 'hidden'; ring.style.visibility = 'hidden';
     if (window.innerWidth < 1000) hint.style.display = 'none'; // na telefonu nápověda ustoupí tlačítkům
     enter('preview', true, false);

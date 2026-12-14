@@ -37,6 +37,8 @@ Odkaz vytvoří hotového ukázkového hráče **Jakuba** (číslo 24, česká r
 
 Na obrazovce **Kdo dnes trénuje?** otevřete **Jak to funguje?**. Vyberte téma ze seznamu nebo projděte návod tlačítkem **Další**. Snímek zvětšíte klepnutím nebo tlačítkem **OK** na ovladači. Tlačítkem **Zpět** se vrátíte ke krokům.
 
+**Hlas v ukázkách.** V katalogu zvolte **Vyzkoušet cvik** nebo v pauze **Ukaž mi cvik**. Trenér přečte pokyn a počká s dalším krokem, dokud větu nedokončí. Tlačítkem **Krok** přejdete rovnou na další pohyb. Při běžném tréninku zapnete podrobný výklad volbou **Pomalu** nebo **Krok**. U cviků bez animace chodidel zazní celkové zadání. Tlačítko **Hlas** nebo klávesa **0** ztiší ukázky pro daného hráče do zavření nebo obnovení aplikace. Pokud rodič nastavil pípání nebo ticho, trenér nemluví.
+
 ![Nápověda s ukázkou měsíčního kalendáře a postupem, jak otevřít detail dne](docs/screenshots/help.webp)
 
 - **Historii hráče** otevřete přes kartu **Tento týden**. V přehledu **Můj pokrok** můžete listovat měsíci a vybrat den s tréninkem.

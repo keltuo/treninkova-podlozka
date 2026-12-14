@@ -3,8 +3,8 @@
 //
 // Každý soubor buildu má revizi (otisk obsahu). V mezipaměti leží pod adresou „cesta?r=revize“, takže po vydání nové verze
 // se znovu stáhnou jen změněné soubory a staré kopie se při aktivaci smažou.
-//   CORE   = stáhne se hned při instalaci (kód, styly, písma, grafika rozhraní, efekty, hudba)
-//   ostatní = uloží se při prvním použití (fotky karet, loga klubů); hlasy Trenéra si stránka vyžádá na pozadí zprávou „warm“
+//   CORE   = stáhne se hned při instalaci (kód, styly, písma, grafika rozhraní, efekty, hudba, pokyny ukázek)
+//   ostatní = uloží se při prvním použití (fotky karet, loga klubů); zbývající hlasy Trenéra si stránka vyžádá na pozadí zprávou „warm“
 // Nová verze se zapne až po zavření všech oken aplikace, aby se za běhu nemíchal starý a nový kód.
 const FILES = /*__FILES__*/{};
 const CORE = /*__CORE__*/[];
