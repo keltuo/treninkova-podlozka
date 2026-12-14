@@ -37,9 +37,36 @@ export function verifyApk(apk, expect, ref = '') {
   return errs;
 }
 
-// Použití: node scripts/release-notes.mjs <release|debug> <otisk> <balíček z APK> <versionCode z APK> <versionName z APK> [značka]
+/**
+ * Otisk podpisu (SHA-256) z výpisu „apksigner verify --print-certs“.
+ * Starší apksigner píše „Signer #1 certificate SHA-256 digest: …“, novější u APK s více schématy podpisu
+ * „Signer (minSdkVersion=24, maxSdkVersion=…) certificate SHA-256 digest: …“, tedy i víc řádků se stejným otiskem.
+ * Řádky razítka zdroje (Source Stamp Signer) se nepočítají. Vrací { signer, errors }: otisk musí být právě jeden.
+ */
+export function signerFromCerts(text) {
+  const found = new Set();
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const m = /^Signer\b(?! *Stamp)[^:]*\bcertificate SHA-256 digest:\s*([0-9a-fA-F:\s]+)$/.exec(line.trim());
+    if (m) found.add(m[1].replace(/[^0-9a-fA-F]/g, '').toLowerCase());
+  }
+  const all = [...found];
+  if (!all.length) return { signer: '', errors: ['ve výpisu apksigner není žádný řádek s otiskem podpisu (SHA-256)'] };
+  if (all.length > 1) return { signer: '', errors: [`APK má víc různých podpisových certifikátů (${all.length}), čeká se jeden`] };
+  if (all[0].length !== 64) return { signer: '', errors: [`otisk podpisu má ${all[0].length} znaků, čeká se 64`] };
+  return { signer: all[0], errors: [] };
+}
+
+// Použití: node scripts/release-notes.mjs <release|debug> <soubor s výpisem apksigner> <balíček z APK> <versionCode z APK> <versionName z APK> [značka]
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [variant = 'debug', signer = '', applicationId = '', versionCode = '', versionName = '', ref = ''] = process.argv.slice(2);
+  const [variant = 'debug', certsFile = '', applicationId = '', versionCode = '', versionName = '', ref = ''] = process.argv.slice(2);
+  let certs = '';
+  try { certs = fs.readFileSync(certsFile, 'utf8'); } catch (e) { console.error(`Vydání zastaveno:\n- výpis apksigner nejde přečíst (${certsFile || 'chybí cesta'})`); process.exit(1); }
+  const { signer, errors } = signerFromCerts(certs);
+  if (errors.length) {
+    // do logu jen tvar řádků (bez hodnot), aby šlo poznat formát, kdyby se zase změnil
+    const shape = certs.split(/\r?\n/).filter((l) => /digest/i.test(l)).map((l) => l.replace(/:\s.*$/, ': …'));
+    console.error(`Vydání zastaveno:\n- ${errors.join('\n- ')}\nŘádky s otiskem ve výpisu apksigner:\n${shape.join('\n') || '(žádné)'}`); process.exit(1);
+  }
   const { version } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const expectId = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8')).appId;
   const errs = verifyApk({ signer, applicationId, versionCode, versionName }, { version, applicationId: expectId }, ref);

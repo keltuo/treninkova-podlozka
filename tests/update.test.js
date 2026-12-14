@@ -14,7 +14,7 @@ vi.mock('../src/core/version.js', () => ({ APP_VERSION: '1.5.0' }));
 const { parseVersion, compareVersions, versionCodeOf, parseManifest, briefNotes, releaseInfo, apkOffer, APK_REASONS, dueForCheck, updateView, snoozeFor, CHECK_MS, SNOOZE_MS, APK_NAME } = await import('../src/domain/update.js');
 const { checkForUpdate, checkOnStart, updateStatus, updateDot, snooze, loadState, REPO, RELEASES_API } = await import('../src/core/update.js');
 const { qrMatrix, qrSvg, rsEncode } = await import('../src/ui/qr.js');
-const { releaseBody, changelogSection, verifyApk } = await import('../scripts/release-notes.mjs');
+const { releaseBody, changelogSection, verifyApk, signerFromCerts } = await import('../scripts/release-notes.mjs');
 
 const SIGNER = 'ab'.repeat(32);
 const manifest = (over = {}) => `<!-- update: ${JSON.stringify({ version: '1.6.0', versionCode: 10600, applicationId: 'cz.kufi.fotbal', variant: 'release', signer: SIGNER, ...over })} -->`;
@@ -264,7 +264,8 @@ describe('zapojení', () => {
     expect(ci).toContain('APK_FILE=treninkova-podlozka-debug.apk');
     expect(ci).toContain("prerelease: ${{ env.APK_VARIANT != 'release' }}");
     expect(ci).toContain('body_path: release-notes.md');
-    expect(ci).toContain('node scripts/release-notes.mjs "$APK_VARIANT" "$SIGNER" "$PKG" "$CODE" "$NAME" "$GITHUB_REF_NAME"');
+    expect(ci).toContain('node scripts/release-notes.mjs "$APK_VARIANT" apk-certs.txt "$PKG" "$CODE" "$NAME" "$GITHUB_REF_NAME"');
+    expect(ci).not.toContain('Signer #1'); // tvar řádku apksigner se nečte v shellu, ale ve skriptu s testy
     expect(ci).toContain('"$AAPT" dump badging "$APK_FILE"'); // údaje se čtou z výsledného APK
     expect(ci).toContain('set -euo pipefail');
     expect(ci).toContain('"$APKSIGNER" verify --print-certs "$APK_FILE" > apk-certs.txt'); // selhání ověření podpisu zastaví běh
@@ -293,6 +294,20 @@ describe('text vydání z CI', () => {
     expect(verifyApk({ ...ok, versionName: '1.5.0' }, exp, 'v1.6.0')).toHaveLength(1);
     expect(verifyApk(ok, exp, 'v1.6.1')).toHaveLength(1);
     expect(verifyApk({ ...ok, versionName: '1.6.0-beta' }, { ...exp, version: '1.6.0-beta' }, '').length).toBeGreaterThan(0);
+  });
+  it('otisk podpisu přečte z výpisu apksigner ve starém i novém tvaru; musí být právě jeden a mít 64 znaků', () => {
+    const D = 'A1B2'.repeat(16); const d = D.toLowerCase();
+    const old = `Signer #1 certificate DN: CN=Test\nSigner #1 certificate SHA-256 digest: ${d}\nSigner #1 certificate SHA-1 digest: ${'ab'.repeat(20)}\nSigner #1 certificate MD5 digest: ${'ab'.repeat(16)}\n`;
+    expect(signerFromCerts(old)).toEqual({ signer: d, errors: [] });
+    // novější apksigner: řádek pro každý rozsah verzí Androidu, stejný certifikát
+    const neu = `Signer (minSdkVersion=24, maxSdkVersion=27) certificate DN: CN=Test\r\nSigner (minSdkVersion=24, maxSdkVersion=27) certificate SHA-256 digest: ${d}\r\nSigner (minSdkVersion=28, maxSdkVersion=2147483647) certificate SHA-256 digest: ${D}\r\n`;
+    expect(signerFromCerts(neu)).toEqual({ signer: d, errors: [] });
+    expect(signerFromCerts(`Signer #1 certificate SHA-256 digest: ${d}\nSource Stamp Signer certificate SHA-256 digest: ${'cd'.repeat(32)}`).signer).toBe(d);
+    expect(signerFromCerts(`Signer #1 certificate SHA-256 digest: ${d}\nSigner #2 certificate SHA-256 digest: ${'cd'.repeat(32)}`).errors).toHaveLength(1);
+    expect(signerFromCerts(`Signer #1 certificate SHA-256 digest: ${d.slice(2)}`).errors).toHaveLength(1);
+    expect(signerFromCerts(`Signer #1 certificate SHA-1 digest: ${'ab'.repeat(20)}`).errors).toHaveLength(1);
+    expect(signerFromCerts('').errors).toHaveLength(1);
+    expect(signerFromCerts('DOES NOT VERIFY').signer).toBe('');
   });
   it('adresy se skládají z pevného repozitáře a ověřené značky; z textu vydání se žádná adresa ani HTML nepřebírá', () => {
     const r = releaseInfo(gh('v1.6.0', { html_url: 'https://evil.test/x', body: '- Viz https://evil.test/a a <a href="https://evil.test">tady</a> www.evil.test\n- <img src=x onerror=alert(1)> čistý text' }), REPO);

@@ -68,14 +68,14 @@ jobs:
           # všechno se čte z výsledného souboru APK, ne ze zdrojů: otisk podpisu, balíček i číslo verze
           # nejdřív samotné ověření podpisu (jeho návratový kód), teprve potom čtení výpisu
           "$APKSIGNER" verify --print-certs "$APK_FILE" > apk-certs.txt
-          SIGNER=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' apk-certs.txt | head -1)
           "$AAPT" dump badging "$APK_FILE" > apk-badging.txt
           BADGING=$(head -1 apk-badging.txt)
           PKG=$(echo "$BADGING" | sed -n "s/.*package: name='\([^']*\)'.*/\1/p")
           CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
           NAME=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          # otisk podpisu si skript přečte z výpisu apksigner sám (formát řádku se mezi verzemi nástroje liší)
           # skript skončí chybou (a vydání se nevytvoří), když údaje z APK nesedí s verzí, balíčkem nebo značkou
-          node scripts/release-notes.mjs "$APK_VARIANT" "$SIGNER" "$PKG" "$CODE" "$NAME" "$GITHUB_REF_NAME" > release-notes.md
+          node scripts/release-notes.mjs "$APK_VARIANT" apk-certs.txt "$PKG" "$CODE" "$NAME" "$GITHUB_REF_NAME" > release-notes.md
           cat release-notes.md
       - name: Vydání s APK
         if: startsWith(github.ref, 'refs/tags/')
