@@ -15,7 +15,8 @@ const contactAt = (mat, side, f) => { const { k } = geom(mat); const c = CONTACT
 describe('práce nohou: data', () => {
   it('techniku mají jen cviky s míčem a jen známou', () => {
     const marked = drills.filter((d) => d.footwork);
-    expect(marked.map((d) => d.id).sort()).toEqual(['diag-both', 'diag-left', 'diag-right', 'fast-feet', 'side-to-side', 'sole-taps', 'stepover-pass-drag']);
+    expect(marked.map((d) => d.id).sort()).toEqual(['circle', 'combo', 'diag-both', 'diag-left', 'diag-right', 'drag-back', 'drag-back-left', 'drag-back-right', 'drag-combo-left', 'drag-combo-right', 'fast-feet',
+      'forward-back', 'front-corners', 'pass-drag-both', 'side-push-left', 'side-push-right', 'side-to-side', 'sole-taps', 'stepover-pass-drag', 'triangle-left', 'triangle-right', 'zigzag']);
     marked.forEach((d) => { expect(TECHNIQUES[d.footwork], d.id).toBeTruthy(); expect(d.type || 'ball', d.id).toBe('ball'); });
   });
   it('přešlap není přeskok: cviky typu jump a step práci nohou nedostanou, ani kdyby ji měly zapsanou', () => {
@@ -29,7 +30,7 @@ describe('práce nohou: data', () => {
     expect(FOOT_LETTERS).toEqual({ left: 'L', right: 'P' });
   });
   it('cvik bez techniky nebo s neznámou technikou nechá dosavadní ukázku', () => {
-    expect(footworkFor(byId('forward-back'), uni, [1, 4], 'right')).toBeNull();
+    expect(footworkFor(byId('w-drill'), uni, patternFor(byId('w-drill'), uni), 'right')).toBeNull();
     expect(footworkFor({ ...byId('sole-taps'), footwork: 'neznama' }, uni, [1], 'right')).toBeNull();
     expect(footworkFor(byId('sole-taps'), uni, null, 'right')).toBeNull();
   });
@@ -65,10 +66,12 @@ describe('práce nohou: společná pravidla na všech podložkách', () => {
     }
     expect(built).toBeGreaterThan(20);
   });
-  it('počet úderů ukázky odpovídá vzoru cviku, takže ukázka trvá stejně jako dosud', () => {
+  it('počet úderů ukázky odpovídá vzoru cviku; jen cvik na obě nohy, který jde pouze středem, ukáže vzor dvakrát (každou nohou jednou)', () => {
     for (const [m, d, hand] of cases) {
       const pat = patternFor(d, m); const fw = footworkFor(d, m, pat, hand);
-      if (fw) expect(fw.beats, `${m.id}/${d.id}`).toBe(Math.max(2, pat.length));
+      if (!fw) continue;
+      const twice = d.footwork === 'route' && d.foot === 'both' && !pat.some((z) => sideOf(m, z));
+      expect(fw.beats, `${m.id}/${d.id}`).toBe(Math.max(2, pat.length) * (twice ? 2 : 1));
     }
   });
   it('míč v každém kroku leží na zóně skutečného vzoru cviku na dané podložce', () => {
@@ -308,6 +311,106 @@ describe('vedení míče (V-cut a V-turn)', () => {
   });
   it('na ostatních podložkách jdou všechny tři cviky', () => {
     for (const m of mats.filter((x) => x.id !== 'diamond-x')) for (const id of ['diag-left', 'diag-right', 'diag-both']) expect(fwOf(id, m), `${m.id}/${id}`).toBeTruthy();
+  });
+});
+
+describe('vedení míče po číslech (nárt, vnitřní a vnější strana, podrážka)', () => {
+  const seq = (id, mat = uni, hand = 'right') => fwOf(id, mat, hand).steps.map((s) => `${s.active[0]}:${s.zone}:${s.feet[s.active].contact}`);
+  it('boční tlak: vnější stranou ven, vnitřní stranou zpět, pořád stejnou nohou', () => {
+    expect(seq('side-push-left')).toEqual(['l:2:outside', 'l:1:inside']);
+    expect(seq('side-push-right')).toEqual(['r:6:outside', 'r:1:inside']);
+    expect(fwOf('side-push-left').steps[0].text).toBe('Levá noha: vnější stranou vytlač míč doleva.');
+    expect(fwOf('side-push-right').steps[1].text).toBe('Pravá noha: vnitřní stranou vrať míč na střed.');
+  });
+  it('dopředu a zpět: nártem dopředu, podrážkou k sobě; nohy se střídají a začíná silnější', () => {
+    expect(seq('forward-back', uni, 'right')).toEqual(['r:4:laces', 'r:1:sole', 'l:4:laces', 'l:1:sole']);
+    expect(seq('forward-back', uni, 'left')).toEqual(['l:4:laces', 'l:1:sole', 'r:4:laces', 'r:1:sole']);
+    expect(fwOf('forward-back').steps[0].text).toBe('Pravá noha: nártem tlač míč dopředu.');
+  });
+  it('nárt: noha je za míčem (blíž k hráči) a špička leží na jeho obvodu', () => {
+    const s = fwOf('forward-back').steps[0]; const f = s.feet.right; const { R } = geom(uni);
+    expect(f.y).toBeGreaterThan(s.ball.y + R);
+    const c = contactAt(uni, 'right', f);
+    expect(dist(c, s.ball)).toBeGreaterThan(R * 0.9); expect(dist(c, s.ball)).toBeLessThanOrEqual(R * 1.01);
+    expect(c.y).toBeGreaterThan(s.ball.y);
+  });
+  it('přitáhni zpět: dopředu i zpět podrážkou (cvik si část boty přepisuje), jednostranné varianty jen svou nohou', () => {
+    expect(seq('drag-back')).toEqual(['r:4:sole', 'r:1:sole', 'l:4:sole', 'l:1:sole']);
+    expect(seq('drag-back-left')).toEqual(['l:4:sole', 'l:1:sole']);
+    expect(seq('drag-back-right')).toEqual(['r:4:sole', 'r:1:sole']);
+    expect(fwOf('drag-back-left').steps.map((s) => s.text)).toEqual(['Levá noha: podrážkou odval míč dopředu.', 'Levá noha: podrážkou přitáhni míč k sobě.']);
+  });
+  it('trojúhelník: vnější stranou do boku, nártem dopředu, podrážkou zpět', () => {
+    expect(seq('triangle-left')).toEqual(['l:2:outside', 'l:3:laces', 'l:1:sole']);
+    expect(seq('triangle-right')).toEqual(['r:6:outside', 'r:5:laces', 'r:1:sole']);
+  });
+  it('přihraj a přitáhni oběma: každou stranu obslouží její noha a míč přitáhne podrážkou', () => {
+    expect(seq('pass-drag-both')).toEqual(['l:2:outside', 'l:1:sole', 'r:6:outside', 'r:1:sole']);
+    expect(seq('pass-drag-both', uni, 'left')).toEqual(seq('pass-drag-both', uni, 'right')); // nohu určuje strana
+  });
+  it('přitáhni a tlač: podrážkou dopředu a zpět, pak vnější stranou do boku a vnitřní zpět', () => {
+    expect(seq('drag-combo-left')).toEqual(['l:4:sole', 'l:1:sole', 'l:2:outside', 'l:1:inside']);
+    expect(seq('drag-combo-right')).toEqual(['r:4:sole', 'r:1:sole', 'r:6:outside', 'r:1:inside']);
+  });
+  it('kombinace: do strany a šikmo noha na té straně, rovně dopředu noha, která míč právě má', () => {
+    expect(seq('combo')).toEqual(['l:2:outside', 'l:1:inside', 'l:4:laces', 'l:1:sole', 'r:6:outside', 'r:1:inside', 'l:3:outside', 'l:1:sole', 'r:5:outside', 'r:1:sole']);
+  });
+  it('dokola a cik-cak: hráč jde s míčem, opěrná noha došlapuje vedle něj', () => {
+    expect(seq('circle')).toEqual(['l:2:outside', 'l:3:laces', 'l:4:inside', 'r:5:outside', 'r:6:sole', 'r:1:inside']);
+    expect(seq('zigzag')).toEqual(['l:2:outside', 'l:3:laces', 'l:1:sole', 'r:5:outside', 'r:6:sole', 'r:1:inside']);
+    expect(fwOf('circle').steps[4].text).toBe('Pravá noha: podrážkou stáhni míč dozadu.');
+    for (const id of ['circle', 'zigzag']) fwOf(id).steps.forEach((s) => {
+      const o = s.active === 'left' ? 'right' : 'left';
+      expect(dist(s.feet[o], s.ball), `${id}@${s.zone}`).toBeLessThan(geom(uni).R * 3.2);
+    });
+  });
+  it('u cviků na místě opěrná noha stojí v základním postoji a nehne se', () => {
+    for (const id of ['side-push-left', 'triangle-right', 'drag-combo-left', 'drag-back-right']) {
+      const fw = fwOf(id); const o = fw.steps[0].active === 'left' ? 'right' : 'left';
+      fw.steps.forEach((s) => { expect(s.feet[o].state, id).toBe('stand'); expect(dist(s.feet[o], fw.steps[0].feet[o]), id).toBeLessThan(0.02); });
+    }
+  });
+  it('část boty odpovídá směru na každé podložce: nárt jen dopředu, podrážka k sobě nebo dozadu, vnější strana ven, vnitřní dovnitř', () => {
+    let n = 0;
+    for (const m of mats) for (const d of drills.filter((x) => x.footwork === 'route')) for (const hand of ['left', 'right']) {
+      const pat = patternFor(d, m); const fw = footworkFor(d, m, pat, hand); if (!fw) continue;
+      fw.steps.forEach((s, i) => {
+        const tag = `${m.id}/${d.id}@${s.zone}`; const prev = fw.steps[(i - 1 + fw.steps.length) % fw.steps.length];
+        const dx = s.ball.x - prev.ball.x; const dy = s.ball.y - prev.ball.y; const c = s.feet[s.active].contact; const sg = s.active === 'left' ? -1 : 1;
+        const forced = d.footworkContacts || {};
+        if (c === 'laces') { expect(dy, tag).toBeLessThan(0); expect(Math.abs(dx), tag).toBeLessThan(0.4 * -dy); }
+        if (c === 'outside') expect(dx * sg, tag).toBeGreaterThan(0);
+        if (c === 'inside') expect(dx * sg, tag).toBeLessThan(0);
+        if (c === 'sole' && !forced.home && !forced.forward) expect(dy, tag).toBeGreaterThan(0);
+        if (c !== 'sole') expect(s.text, tag).not.toContain('dozadu');
+        if (d.foot === 'left' || d.foot === 'right') expect(s.active, tag).toBe(d.foot);
+        n++;
+      });
+      expect(fw.steps[0].zone === 1 && dist(fw.steps[0].ball, spot(m, 1)) < 0.5, `${m.id}/${d.id}`).toBe(false); // nezačíná návratem na střed
+    }
+    expect(n).toBeGreaterThan(300);
+  });
+  it('cvik na jednu nohu se zónou na opačné straně techniku nepoužije (Diamond X má zóny jen vpravo)', () => {
+    const dx = mats.find((m) => m.id === 'diamond-x');
+    ['side-push-left', 'triangle-left', 'drag-combo-left'].forEach((id) => expect(fwOf(id, dx), id).toBeNull());
+    expect(footworkFor(byId('side-push-left'), uni, [1, 6], 'right')).toBeNull();
+  });
+  it('přední rohy: míč jezdí mezi chodidly po přední řadě; kde by vnitřní strana posílala míč ven, technika se nepoužije', () => {
+    const fw = fwOf('front-corners');
+    expect(fw.technique).toBe('inside-pass');
+    expect(fw.steps.map((s) => `${s.key}@${s.zone}`)).toEqual(['pass-receive@3', 'pass-roll@4', 'pass-receive@5', 'pass-roll@4']);
+    const dots = mats.find((m) => m.id === 'color-dots'); // zóny 4 a 5 jsou obě vpravo, z 4 jde míč dál ven
+    expect(fwOf('front-corners', dots)).toBeNull();
+    expect(fwOf('side-to-side', dots) === null || fwOf('side-to-side', dots).technique === 'inside-pass').toBe(true);
+  });
+  it('obkroužení kolem opěrné nohy zatím zůstává na dosavadní ukázce (v pohledu shora bez otáčení hráče nejde nakreslit pravdivě)', () => {
+    ['pass-around-left', 'pass-around-right'].forEach((id) => { expect(byId(id).footwork, id).toBeUndefined(); expect(fwOf(id), id).toBeNull(); });
+  });
+  it('základní podložka umí všech 15 nových cviků', () => {
+    const ids = ['side-push-left', 'side-push-right', 'forward-back', 'drag-back', 'drag-back-left', 'drag-back-right', 'triangle-left', 'triangle-right',
+      'pass-drag-both', 'drag-combo-left', 'drag-combo-right', 'front-corners', 'circle', 'combo', 'zigzag'];
+    ids.forEach((id) => expect(fwOf(id), id).toBeTruthy());
+    expect(ids.length).toBe(15);
   });
 });
 

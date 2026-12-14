@@ -9,8 +9,8 @@ export const FOOT_COLORS = { left: '#58cfff', right: '#ffcf54' }; // levá modr�
 export const FOOT_LETTERS = { left: 'L', right: 'P' };
 
 // Místo dotyku na kopačce v jednotkách obrysu boty (levá noha, špička nahoru, vnitřní strana vpravo); pravá noha je zrcadlově.
-export const CONTACT_POINTS = { sole: { x: 0.2, y: -6.5 }, inside: { x: 4.3, y: -2 }, outside: { x: -4.5, y: -2.5 } };
-export const CONTACT_NAMES = { sole: 'podrážka', inside: 'vnitřní strana', outside: 'vnější strana' };
+export const CONTACT_POINTS = { sole: { x: 0.2, y: -6.5 }, inside: { x: 4.3, y: -2 }, outside: { x: -4.5, y: -2.5 }, laces: { x: 0, y: -8.6 } };
+export const CONTACT_NAMES = { sole: 'podrážka', inside: 'vnitřní strana', outside: 'vnější strana', laces: 'nárt' };
 
 const BOOT_LEN = 22.5; // délka obrysu kopačky v jeho vlastních jednotkách
 const sgn = (foot) => (foot === 'left' ? -1 : 1);
@@ -51,6 +51,8 @@ function touching(mat, f, p, contact) {
   const { R, k } = geom(mat);
   const c = CONTACT_POINTS[contact];
   if (contact === 'sole') return { x: p.x + sgn(f) * R * 0.18, y: p.y - c.y * k };
+  // nárt: noha je za míčem a špičkou (šněrováním) se opírá o jeho bližší stranu
+  if (contact === 'laces') return { x: p.x + sgn(f) * R * 0.25, y: p.y + R * 0.95 - c.y * k };
   // vnitřní strana: míč leží mezi chodidly; vnější strana: míč je na vnější straně nohy
   const out = contact === 'outside' ? -1 : 1;
   return { x: p.x + sgn(f) * out * (R * 0.95 + Math.abs(c.x) * k), y: p.y - c.y * k };
@@ -58,7 +60,7 @@ function touching(mat, f, p, contact) {
 
 // ---- techniky ----
 // Každá vrací kroky jednoho opakování vzoru. Krok: { key, text, dur (v úderech cviku), ball, zone, active, noTouch, feet: { left, right } }.
-// Chodidlo: { x, y, state: 'stand' | 'move' | 'touch', contact: null | 'sole' | 'inside' | 'outside', via?: body oblouku (mohou mít rot = natočení boty ve stupních) }.
+// Chodidlo: { x, y, state: 'stand' | 'move' | 'touch', contact: null | 'sole' | 'inside' | 'outside' | 'laces', via?: body oblouku (mohou mít rot = natočení boty ve stupních) }.
 
 /** Dotyky podrážkou: míč stojí, noha se položí shora na míč a vrátí se na zem; nohy se střídají. */
 function soleTap(drill, mat, pattern, hand) {
@@ -84,6 +86,9 @@ function insidePass(drill, mat, pattern) {
   if (!sides.includes('left') || !sides.includes('right')) return null;
   const { R } = geom(mat);
   const beside = (f, p) => ({ x: p.x + sgn(f) * R * 2.3, y: p.y + R * 0.35 }); // noha, která se míče nedotýká, stojí vedle něj
+  // vnitřní strana posílá míč dovnitř (k druhé noze): další zóna proto musí ležet směrem ke středu, jinak technika nesedí
+  const n = pattern.length;
+  if (pattern.some((z, i) => sides[i] && sgn(sides[i]) * (spot(mat, pattern[(i + 1) % n]).x - spot(mat, z).x) > -mat.ball.r)) return null;
   return pattern.map((z, i) => {
     const p = spot(mat, z); const sd = sides[i];
     if (sd) { // míč dojel na stranu: přijímá a vrací ho noha na té straně, druhá došlápne vedle
@@ -207,11 +212,68 @@ function lead(drill, mat, pattern) {
   return steps;
 }
 
+/**
+ * Vedení míče po číslech: míč jde ze zóny na zónu a část boty plyne ze směru pohybu vůči pracovní noze:
+ * dopředu nárt, k sobě nebo dozadu podrážka, do strany ven vnější strana, dovnitř vnitřní strana.
+ * Cvik si může část boty přepsat polem footworkContacts ({ forward, home }).
+ * Pracovní noha: zadaná; u cviku na obě nohy noha na straně cíle, jinak ta, která míč právě má. Cvik na obě nohy,
+ * který jde jen středem (dopředu a zpět), střídá nohy po opakováních.
+ * Opěrná noha stojí v základním postoji; u cviků, kde míč objíždí podložku (travel), jde hráč s míčem a došlapuje vedle něj.
+ * Vrací null, když cvik na jednu nohu vede na opačnou stranu nebo když se nohy nevejdou do kresby či by se zkřížily.
+ */
+function route(drill, mat, pattern, hand) {
+  const n = pattern.length;
+  if (n < 2) return null;
+  const home = spot(mat, 1);
+  const atHome = (z) => Math.hypot(spot(mat, z).x - home.x, spot(mat, z).y - home.y) < 0.5;
+  const single = drill.foot === 'left' || drill.foot === 'right';
+  const side = pattern.map((z) => sideOf(mat, z));
+  if (single && side.some((sd) => sd && sd !== drill.foot)) return null;
+  const own = drill.footworkContacts || {};
+  const { R, len, wid } = geom(mat);
+  const [W, H] = mat.viewBox;
+  const name = (f) => (f === 'left' ? 'Levá' : 'Pravá');
+  const build = (start) => {
+    let cur = single ? drill.foot : start;
+    const steps = [];
+    for (let i = 0; i < n; i++) {
+      const z = pattern[i]; const a = spot(mat, pattern[(i - 1 + n) % n]); const p = spot(mat, z);
+      const f = single ? drill.foot : (side[i] || side[(i - 1 + n) % n] || cur);
+      cur = f;
+      const dx = p.x - a.x; const dy = p.y - a.y; const toHome = atHome(z);
+      const kind = dy > 0 && dy >= 0.4 * Math.abs(dx) ? 'back' : dy < 0 && Math.abs(dx) < 0.4 * -dy ? 'forward' : dx * sgn(f) > 0 ? 'out' : 'in';
+      const contact = (toHome && own.home) || (kind === 'forward' && own.forward) || { back: 'sole', forward: 'laces', out: 'outside', in: 'inside' }[kind];
+      const text = contact === 'sole' ? (toHome ? 'podrážkou přitáhni míč k sobě.' : kind === 'forward' ? 'podrážkou odval míč dopředu.' : kind === 'back' ? 'podrážkou stáhni míč dozadu.' : `podrážkou odval míč ${dirWord(a, p)}.`)
+        : contact === 'laces' ? 'nártem tlač míč dopředu.'
+        : contact === 'inside' ? (toHome ? 'vnitřní stranou vrať míč na střed.' : `vnitřní stranou pošli míč ${dirWord(a, p)}.`)
+        : `vnější stranou vytlač míč ${dirWord(a, p)}.`;
+      const w = touching(mat, f, p, contact); const o = other(f);
+      let sup = drill.travel ? { x: p.x + sgn(o) * R * 2.3, y: p.y + R * 0.35 } : stance(mat, o);
+      // opěrná noha nesmí pracovní nohu překřížit ani pod ní ležet: v tom případě došlápne těsně vedle ní
+      if (sgn(o) * (sup.x - w.x) < wid + 1.5) sup = { x: w.x + sgn(o) * (wid + 1.5), y: drill.travel ? sup.y : Math.min(sup.y, Math.max(w.y, p.y + R * 0.35)) };
+      steps.push({ key: `route-${kind}`, text: `${name(f)} noha: ${text}`, dur: 1, ball: round(p), zone: z, active: f, noTouch: false,
+        feet: { [f]: foot(w, 'touch', contact), [o]: foot(sup, 'stand') } });
+    }
+    if (atHome(pattern[0])) steps.push(steps.shift()); // ukázka nezačíná návratem míče, který už leží uprostřed
+    return steps;
+  };
+  const first = hand === 'left' ? 'left' : 'right';
+  const steps = !single && !side.some(Boolean) ? [...build(first), ...build(other(first))] : build(first);
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i]; const prev = steps[(i - 1 + steps.length) % steps.length]; const o = other(st.active);
+    if (Math.hypot(st.feet[o].x - prev.feet[o].x, st.feet[o].y - prev.feet[o].y) > 0.5) st.feet[o].state = 'move';
+    if (st.feet.left.x >= st.feet.right.x) return null;
+    for (const f of [st.feet.left, st.feet.right]) if (f.y + len / 2 > H + 15 || f.y - len / 2 < -6 || f.x < -8 || f.x > W + 8) return null; // kresba má dole 15 jednotek místa
+  }
+  return steps;
+}
+
 export const TECHNIQUES = {
   'sole-tap': { name: 'Dotyky podrážkou', build: soleTap },
   'inside-pass': { name: 'Přihrávky mezi chodidly', build: insidePass },
   stepover: { name: 'Přešlapování', build: stepover },
   lead: { name: 'Vedení míče', build: lead },
+  route: { name: 'Vedení míče po číslech', build: route },
 };
 
 /**
