@@ -15,7 +15,7 @@ const contactAt = (mat, side, f) => { const { k } = geom(mat); const c = CONTACT
 describe('práce nohou: data', () => {
   it('techniku mají jen cviky s míčem a jen známou', () => {
     const marked = drills.filter((d) => d.footwork);
-    expect(marked.map((d) => d.id).sort()).toEqual(['fast-feet', 'side-to-side', 'sole-taps', 'stepover-pass-drag']);
+    expect(marked.map((d) => d.id).sort()).toEqual(['diag-both', 'diag-left', 'diag-right', 'fast-feet', 'side-to-side', 'sole-taps', 'stepover-pass-drag']);
     marked.forEach((d) => { expect(TECHNIQUES[d.footwork], d.id).toBeTruthy(); expect(d.type || 'ball', d.id).toBe('ball'); });
   });
   it('přešlap není přeskok: cviky typu jump a step práci nohou nedostanou, ani kdyby ji měly zapsanou', () => {
@@ -189,6 +189,78 @@ describe('přešlapování', () => {
   it('vzor se zónou uprostřed (bez strany) techniku nedostane', () => {
     expect(footworkFor(byId('stepover-pass-drag'), uni, [1, 4, 1, 2], 'right')).toBeNull();
     expect(footworkFor(byId('stepover-pass-drag'), uni, [1, 2, 1], 'right')).toBeNull();
+  });
+});
+
+describe('vedení míče (V-cut a V-turn)', () => {
+  const home = spot(uni, 1);
+  it('V-cut: táž noha vnější stranou vytlačí šikmo a podrážkou přitáhne; druhá stojí', () => {
+    for (const [id, f, zone, word] of [['diag-left', 'left', 3, 'šikmo doleva'], ['diag-right', 'right', 5, 'šikmo doprava']]) {
+      const fw = fwOf(id); const o = f === 'left' ? 'right' : 'left';
+      expect(fw.technique).toBe('lead');
+      expect(fw.steps.map((s) => `${s.key}@${s.zone}`), id).toEqual([`lead-push@${zone}`, 'lead-drag@1']);
+      expect(fw.steps[0].feet[f], id).toMatchObject({ state: 'touch', contact: 'outside' });
+      expect(fw.steps[1].feet[f], id).toMatchObject({ state: 'touch', contact: 'sole' });
+      expect(fw.steps[0].text, id).toContain(word);
+      fw.steps.forEach((s) => { expect(s.active, id).toBe(f); expect(s.feet[o], id).toMatchObject({ state: 'stand', contact: null }); });
+      // opěrná noha se za celou ukázku nehne
+      expect(dist(fw.steps[0].feet[o], fw.steps[1].feet[o]), id).toBeLessThan(0.02);
+      // vnější strana: míč leží na vnější straně pracovní nohy
+      const push = fw.steps[0];
+      if (f === 'left') expect(push.ball.x).toBeLessThan(push.feet.left.x); else expect(push.ball.x).toBeGreaterThan(push.feet.right.x);
+    }
+  });
+  it('V-cut levou a pravou jsou zrcadlové', () => {
+    const l = fwOf('diag-left'); const r = fwOf('diag-right');
+    l.steps.forEach((s, i) => {
+      expect(s.feet.left.x - home.x).toBeCloseTo(-(r.steps[i].feet.right.x - home.x), 1);
+      expect(s.feet.left.y).toBeCloseTo(r.steps[i].feet.right.y, 1);
+      expect(s.feet.left.contact).toBe(r.steps[i].feet.right.contact);
+    });
+  });
+  it('V-turn: noha přitáhne podrážkou, vnitřní stranou pošle přes střed a na druhé straně přebírá druhá noha', () => {
+    const fw = fwOf('diag-both');
+    expect(fw.steps.map((s) => `${s.active}:${s.key}@${s.zone}`)).toEqual([
+      'right:lead-send@1', 'left:lead-receive@3', 'left:lead-drag@1', 'left:lead-send@1', 'right:lead-receive@5', 'right:lead-drag@1',
+    ]);
+    const contact = (s) => s.feet[s.active].contact;
+    expect(fw.steps.map(contact)).toEqual(['inside', 'sole', 'sole', 'inside', 'sole', 'sole']);
+    // vysílající a přijímající noha jsou různé; přitahuje ta, která míč převzala
+    fw.steps.forEach((s, i) => {
+      const next = fw.steps[(i + 1) % fw.steps.length];
+      if (s.key === 'lead-send') { expect(next.key).toBe('lead-receive'); expect(next.active).not.toBe(s.active); }
+      if (s.key === 'lead-receive') { expect(next.key).toBe('lead-drag'); expect(next.active).toBe(s.active); expect(sideOf(uni, s.zone)).toBe(s.active); }
+      if (s.key === 'lead-drag') { expect(next.key).toBe('lead-send'); expect(next.active).toBe(s.active); }
+    });
+    // při poslání vnitřní stranou leží míč mezi chodidly
+    fw.steps.filter((s) => s.key === 'lead-send').forEach((s) => { expect(s.feet.left.x).toBeLessThan(s.ball.x); expect(s.feet.right.x).toBeGreaterThan(s.ball.x); });
+    // hráč jde za míčem: při převzetí v rohu stojí druhá noha vedle míče, ne metr daleko u středu
+    fw.steps.filter((s) => s.key === 'lead-receive').forEach((s) => {
+      const o = s.active === 'left' ? 'right' : 'left';
+      expect(dist(s.feet[o], s.ball)).toBeLessThan(geom(uni).R * 3);
+      expect(s.feet[o].state).toBe('move');
+    });
+    // silnější noha na V-turn nemá vliv (nohu určuje strana zóny)
+    expect(fwOf('diag-both', uni, 'left').steps).toEqual(fw.steps);
+  });
+  it('ukázka nezačíná přitažením míče, který leží uprostřed, a přitažení vždy následuje po zóně mimo střed', () => {
+    for (const m of mats) for (const id of ['diag-left', 'diag-right', 'diag-both']) {
+      const fw = fwOf(id, m); if (!fw) continue;
+      expect(fw.steps[0].key, `${m.id}/${id}`).not.toBe('lead-drag');
+      fw.steps.forEach((s, i) => { if (s.key === 'lead-drag') expect(fw.steps[i - 1].zone, `${m.id}/${id}`).not.toBe(1); });
+    }
+  });
+  it('kde vzor nesedí, zůstane dosavadní ukázka', () => {
+    const dx = mats.find((m) => m.id === 'diamond-x');
+    ['diag-left', 'diag-both'].forEach((id) => expect(fwOf(id, dx), id).toBeNull()); // míč v rohu, zóny jen na jedné straně
+    // zóna rovně před hráčem: chybí nárt, technika se nepoužije
+    expect(footworkFor({ ...byId('diag-left'), footwork: 'lead' }, uni, [1, 4], 'right')).toBeNull();
+    expect(footworkFor({ ...byId('diag-both') }, uni, [1, 3, 1, 4], 'right')).toBeNull();
+    // cvik na levou nohu se zónou vpravo
+    expect(footworkFor(byId('diag-left'), uni, [1, 5], 'right')).toBeNull();
+  });
+  it('na ostatních podložkách jdou všechny tři cviky', () => {
+    for (const m of mats.filter((x) => x.id !== 'diamond-x')) for (const id of ['diag-left', 'diag-right', 'diag-both']) expect(fwOf(id, m), `${m.id}/${id}`).toBeTruthy();
   });
 });
 

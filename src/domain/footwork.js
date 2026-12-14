@@ -146,10 +146,76 @@ function stepover(drill, mat, pattern) {
   return steps;
 }
 
+/** Slovní směr pohybu míče z bodu a do bodu b z pohledu hráče (nahoře = dopředu). */
+function dirWord(a, b) {
+  const dx = b.x - a.x; const dy = b.y - a.y;
+  if (Math.abs(dy) < 0.4 * Math.abs(dx)) return dx < 0 ? 'doleva' : 'doprava';
+  if (Math.abs(dx) < 0.4 * Math.abs(dy)) return dy < 0 ? 'dopředu' : 'dozadu';
+  return `šikmo ${dx < 0 ? 'doleva' : 'doprava'}${dy < 0 ? '' : ' dozadu'}`;
+}
+
+/**
+ * Vedení míče: pracovní noha jde s míčem, opěrná stojí pod ním. Část boty plyne ze směru:
+ * k sobě na střed = podrážka, od sebe na vlastní stranu = vnější strana, přes tělo = vnitřní strana.
+ * Cvik na jednu nohu (V-cut): táž noha přitáhne a vytlačí. Cvik na obě nohy (V-turn): noha přitáhne míč na střed,
+ * vnitřní stranou ho pošle přes střed a na druhé straně ho podrážkou převezme druhá noha.
+ * Zónu rovně před hráčem (bez strany) technika zatím neumí (chybí nárt) a vrací null.
+ */
+function lead(drill, mat, pattern) {
+  const home = spot(mat, 1);
+  const atHome = (z) => Math.hypot(spot(mat, z).x - home.x, spot(mat, z).y - home.y) < 0.5;
+  const single = drill.foot === 'left' || drill.foot === 'right';
+  const n = pattern.length;
+  if (n < 2) return null;
+  const sides = pattern.map((z) => (atHome(z) ? 'home' : sideOf(mat, z)));
+  if (sides.some((sd) => !sd) || !sides.some((sd) => sd !== 'home')) return null;
+  // cvik na jednu nohu vede míč jen na její stranu; cvik na obě nohy potřebuje zóny vlevo i vpravo (jinak zůstane dosavadní ukázka)
+  if (single ? sides.some((sd) => sd !== 'home' && sd !== drill.foot) : !(sides.includes('left') && sides.includes('right'))) return null;
+  const { R, wid } = geom(mat);
+  const sidedBefore = (i) => { for (let j = 1; j <= n; j++) { const sd = sides[(i - j + n) % n]; if (sd !== 'home') return sd; } return null; };
+  const sidedAfter = (i) => { for (let j = 1; j <= n; j++) { const sd = sides[(i + j) % n]; if (sd !== 'home') return sd; } return null; };
+  const name = (f) => (f === 'left' ? 'Levá' : 'Pravá');
+  // Opěrná noha: u cviku na jednu nohu stojí v základním postoji (hráč se za míčem jen natahuje). U cviku na obě nohy
+  // jde hráč za míčem, takže mimo střed došlápne vedle něj. Vedle míče došlápne i tehdy, kdyby ji pracovní noha měla překřížit.
+  const support = (f, work, p, z) => {
+    const st = stance(mat, f);
+    const crossed = f === 'right' ? work.x >= st.x - wid : work.x <= st.x + wid;
+    return crossed || (!single && !atHome(z)) ? foot({ x: p.x + sgn(f) * R * 2.3, y: p.y + R * 0.35 }, 'stand') : foot(st, 'stand');
+  };
+  const mk = (key, text, dur, z, f, contact) => {
+    const p = spot(mat, z); const w = touching(mat, f, p, contact);
+    return { key, text, dur, ball: round(p), zone: z, active: f, noTouch: false, feet: { [f]: foot(w, 'touch', contact), [other(f)]: support(other(f), w, p, z) } };
+  };
+  const steps = [];
+  pattern.forEach((z, i) => {
+    const sd = sides[i]; const from = spot(mat, pattern[(i - 1 + n) % n]); const p = spot(mat, z);
+    if (single) {
+      const f = drill.foot;
+      if (sd === 'home') steps.push(mk('lead-drag', `${name(f)} noha: podrážkou přitáhni míč k sobě.`, 1, z, f, 'sole'));
+      else steps.push(mk('lead-push', `${name(f)} noha: vnější stranou vytlač míč ${dirWord(from, p)}.`, 1, z, f, 'outside'));
+      return;
+    }
+    if (sd !== 'home') { steps.push(mk('lead-receive', `${name(sd)} noha: zastav míč podrážkou.`, 1, z, sd, 'sole')); return; }
+    const f = sidedBefore(i); const next = sidedAfter(i);
+    if (next === f) { steps.push(mk('lead-drag', `${name(f)} noha: podrážkou přitáhni míč k sobě.`, 1, z, f, 'sole')); return; }
+    steps.push(mk('lead-drag', `${name(f)} noha: podrážkou přitáhni míč k sobě.`, 0.5, z, f, 'sole'));
+    steps.push(mk('lead-send', `${name(f)} noha: vnitřní stranou pošli míč k ${next === 'left' ? 'levé' : 'pravé'} noze.`, 0.5, z, f, 'inside'));
+  });
+  // Ukázka nezačíná přitažením míče, který už leží uprostřed: první je krok, který ho pošle pryč.
+  if (steps[0].key === 'lead-drag') steps.push(steps.shift());
+  // opěrná noha, která se oproti minulému kroku přesunula, se kreslí jako pohybující se
+  steps.forEach((st, i) => {
+    const prev = steps[(i - 1 + steps.length) % steps.length]; const o = other(st.active);
+    if (Math.hypot(st.feet[o].x - prev.feet[o].x, st.feet[o].y - prev.feet[o].y) > 0.5) st.feet[o].state = 'move';
+  });
+  return steps;
+}
+
 export const TECHNIQUES = {
   'sole-tap': { name: 'Dotyky podrážkou', build: soleTap },
   'inside-pass': { name: 'Přihrávky mezi chodidly', build: insidePass },
   stepover: { name: 'Přešlapování', build: stepover },
+  lead: { name: 'Vedení míče', build: lead },
 };
 
 /**

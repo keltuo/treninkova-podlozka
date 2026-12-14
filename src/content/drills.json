@@ -64,7 +64,8 @@
     "media": {
       "animation": true
     },
-    "call": "direction"
+    "call": "direction",
+    "footwork": "lead"
   },
   {
     "id": "diag-right",
@@ -81,7 +82,8 @@
     "media": {
       "animation": true
     },
-    "call": "direction"
+    "call": "direction",
+    "footwork": "lead"
   },
   {
     "id": "forward-back",
@@ -117,7 +119,8 @@
     "media": {
       "animation": true
     },
-    "call": "direction"
+    "call": "direction",
+    "footwork": "lead"
   },
   {
     "id": "drag-back",

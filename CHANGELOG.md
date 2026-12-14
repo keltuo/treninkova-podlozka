@@ -5,7 +5,7 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 ## Nevydáno
 
 ### Přidáno
-- Práce nohou v ukázce před cvikem: u cviků Podrážkou na míč, Rychlé nožičky, Z boku na bok a Překroč, přihraj, přitáhni jsou v ukázce vidět obě nohy shora (levá modrá s L, pravá žlutá s P), která stojí a která se hýbe, kudy jde a kterou částí boty se dotkne míče. U přešlapu je kolem míče kruh „bez dotyku“.
+- Práce nohou v ukázce před cvikem: u cviků Podrážkou na míč, Rychlé nožičky, Z boku na bok, Překroč, přihraj, přitáhni, Šikmo vlevo, Šikmo vpravo a Šikmo střídavě jsou v ukázce vidět obě nohy shora (levá modrá s L, pravá žlutá s P), která stojí a která se hýbe, kudy jde a kterou částí boty se dotkne míče. U přešlapu je kolem míče kruh „bez dotyku“.
 - Ukázku práce nohou jde pustit pomalu, znovu, zastavit a krokovat: tlačítky na obrazovce nebo šipkami na ovladači (↑ pomalu, ← znovu, ↓ stop/hrát, → krok). OK zůstává pauza tréninku. Ostatní cviky mají dosavadní ukázku.
 
 ### Změněno
