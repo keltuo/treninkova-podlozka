@@ -4,6 +4,8 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+## 1.7.0 – 2026-12-14
+
 ### Změněno
 - Android TV: ukázka cviku (z katalogu, ze zápasu i z pauzy) má jen tři tlačítka Krok vzad, Start/Stop a Krok vpřed. Šipky doleva a doprava přesouvají výběr, OK vybrané tlačítko stiskne a Zpět ukázku opustí. Krokovat jde oběma směry dokola i u cviků bez práce nohou. Na telefonu a při běžném tréninku se nic nemění.
 
