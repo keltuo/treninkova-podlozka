@@ -8,6 +8,10 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 - Práce nohou v ukázce před cvikem: u cviků Podrážkou na míč, Rychlé nožičky, Z boku na bok, Překroč, přihraj, přitáhni, Šikmo vlevo, Šikmo vpravo a Šikmo střídavě jsou v ukázce vidět obě nohy shora (levá modrá s L, pravá žlutá s P), která stojí a která se hýbe, kudy jde a kterou částí boty se dotkne míče. U přešlapu je kolem míče kruh „bez dotyku“.
 - Ukázku práce nohou jde pustit pomalu, znovu, zastavit a krokovat: tlačítky na obrazovce nebo šipkami na ovladači (↑ pomalu, ← znovu, ↓ stop/hrát, → krok). OK zůstává pauza tréninku. Ostatní cviky mají dosavadní ukázku.
 
+### Opraveno
+- Podložky bez čísel (Barevné puky, CitySports): hlas u cviků se směrem hlásil vždy „šikmo vpravo dozadu“, protože aplikace neznala polohu jejich zón. Teď hlásí skutečný směr a správně určuje i pracovní nohu.
+- Barevné puky: Šikmo vpravo a Šikmo střídavě míří do zóny 4 vpravo vpředu. Dřív šly do zóny 5, která leží skoro vodorovně vpravo.
+
 ### Změněno
 - Automatický trénink se pořád losuje, ale má řád:
   - cviky na jednu nohu chodí vždy v páru, nejdřív silnější noha a hned po ní slabší, takže obě dostanou stejně (dřív slabší noha často nepřišla vůbec),

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import drills from '../src/content/drills.json';
-import { listMats, patternFor } from '../src/config/mats.js';
+import { listMats, patternFor, directionKey } from '../src/config/mats.js';
 import { footworkFor, stepAt, nextStepTime, demoPlan, geom, spot, sideOf, TECHNIQUES, CONTACT_POINTS, FOOT_COLORS, FOOT_LETTERS } from '../src/domain/footwork.js';
 
 const byId = (id) => drills.find((d) => d.id === id);
@@ -252,12 +252,59 @@ describe('vedení míče (V-cut a V-turn)', () => {
   });
   it('kde vzor nesedí, zůstane dosavadní ukázka', () => {
     const dx = mats.find((m) => m.id === 'diamond-x');
-    ['diag-left', 'diag-both'].forEach((id) => expect(fwOf(id, dx), id).toBeNull()); // míč v rohu, zóny jen na jedné straně
+    ['diag-left', 'diag-right', 'diag-both'].forEach((id) => expect(fwOf(id, dx), id).toBeNull()); // míč v rohu, zóny jen vpravo a za míčem
     // zóna rovně před hráčem: chybí nárt, technika se nepoužije
     expect(footworkFor({ ...byId('diag-left'), footwork: 'lead' }, uni, [1, 4], 'right')).toBeNull();
     expect(footworkFor({ ...byId('diag-both') }, uni, [1, 3, 1, 4], 'right')).toBeNull();
     // cvik na levou nohu se zónou vpravo
     expect(footworkFor(byId('diag-left'), uni, [1, 5], 'right')).toBeNull();
+  });
+  it('směr sedí v obou osách: Šikmo vlevo jde doleva dopředu, Šikmo vpravo doprava dopředu, na každé podložce', () => {
+    for (const m of mats) {
+      for (const [id, key, word] of [['diag-left', 'dir_fl', 'šikmo doleva'], ['diag-right', 'dir_fr', 'šikmo doprava']]) {
+        const fw = fwOf(id, m); if (!fw) continue;
+        const push = fw.steps.find((s) => s.key === 'lead-push'); const h = spot(m, 1);
+        expect(directionKey(m, 1, push.zone), `${m.id}/${id}`).toBe(key); // stejný směr, jaký při hře hlásí hlas
+        expect(push.text, `${m.id}/${id}`).toMatch(new RegExp(`${word}\\.$`)); // bez „dozadu“
+        expect(Math.sign(push.ball.x - h.x), `${m.id}/${id}`).toBe(id === 'diag-left' ? -1 : 1);
+        expect(push.ball.y, `${m.id}/${id}`).toBeLessThan(h.y - m.ball.r); // dopředu = nahoru
+      }
+      const both = fwOf('diag-both', m); if (!both) continue;
+      both.steps.filter((s) => s.key === 'lead-receive').forEach((s) => {
+        expect(directionKey(m, 1, s.zone), `${m.id}/diag-both`).toBe(s.active === 'left' ? 'dir_fl' : 'dir_fr');
+      });
+    }
+  });
+  it('žádný text vedení míče neříká dozadu a zóna za míčem techniku vypne', () => {
+    for (const m of mats) for (const id of ['diag-left', 'diag-right', 'diag-both']) {
+      const fw = fwOf(id, m); if (fw) fw.steps.forEach((s) => expect(s.text, `${m.id}/${id}`).not.toContain('dozadu'));
+    }
+    const dx = mats.find((m) => m.id === 'diamond-x');
+    expect(footworkFor(byId('diag-right'), dx, [1, 5], 'right')).toBeNull(); // (18,8;13,6) → (75;84) je doprava dozadu
+    expect(footworkFor(byId('diag-right'), dx, [1, 2], 'right')).toBeTruthy(); // čistě do strany technika umí
+  });
+  it('Barevné puky: Šikmo vpravo a Šikmo střídavě míří do zóny 4 vpravo vpředu, ne do zóny 5 skoro vodorovně', () => {
+    const dots = mats.find((m) => m.id === 'color-dots');
+    expect(patternFor(byId('diag-right'), dots)).toEqual([1, 4]);
+    expect(patternFor(byId('diag-both'), dots)).toEqual([1, 3, 1, 4]);
+    expect(directionKey(dots, 1, 4)).toBe('dir_fr');
+    expect(directionKey(dots, 1, 5)).toBe('dir_r');
+    expect(directionKey(dots, 1, 3)).toBe('dir_fl');
+  });
+  it('podložky bez čísel znají polohu zón, takže hlas při hře hlásí skutečný směr (dřív vždy „šikmo vpravo dozadu“)', () => {
+    for (const id of ['color-dots', 'citysports']) {
+      const m = mats.find((x) => x.id === id);
+      expect((m.badges || []).length, id).toBe(0);
+      const pts = m.zones.map((z) => spot(m, z.id));
+      expect(new Set(pts.map((p) => `${p.x},${p.y}`)).size, id).toBe(m.zones.length); // každá zóna jinde
+      expect(directionKey(m, 1, 2), id).toBe('dir_l');
+      expect(directionKey(m, 1, 3), id).toBe('dir_fl');
+    }
+    const city = mats.find((x) => x.id === 'citysports');
+    expect(directionKey(city, 1, 4)).toBe('dir_f');
+    expect(directionKey(city, 1, 5)).toBe('dir_fr');
+    expect(directionKey(city, 1, 6)).toBe('dir_r');
+    expect(directionKey(city, 4, 1)).toBe('dir_b');
   });
   it('na ostatních podložkách jdou všechny tři cviky', () => {
     for (const m of mats.filter((x) => x.id !== 'diamond-x')) for (const id of ['diag-left', 'diag-right', 'diag-both']) expect(fwOf(id, m), `${m.id}/${id}`).toBeTruthy();

@@ -3,6 +3,8 @@
 // hráč stojí dole za míčem, nahoře je "dopředu". Cvik si techniku volí polem "footwork" v drills.json;
 // když technika na dané podložce nebo vzoru nesedí, vrací se null a přehrávač nechá dosavadní ukázku.
 
+import { zonePoint } from '../config/mats.js';
+
 export const FOOT_COLORS = { left: '#58cfff', right: '#ffcf54' }; // levá modrá (L), pravá žlutá (P)
 export const FOOT_LETTERS = { left: 'L', right: 'P' };
 
@@ -21,16 +23,8 @@ export function geom(mat) {
   return { R, k, len: BOOT_LEN * k, wid: 9.6 * k };
 }
 
-/** Kde na podložce leží míč v zóně (stejné pravidlo jako MatView: střed čísla, jinak ballAt, zóna 1 = tištěný míč, jinak střed zóny). */
-export function spot(mat, id) {
-  const [W, H] = mat.viewBox;
-  const b = (mat.badges || []).find((x) => x.zone === id);
-  if (b) return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-  const z = (mat.zones || []).find((x) => x.id === id);
-  if (z && z.ballAt) return { x: z.ballAt.x, y: z.ballAt.y };
-  if (id === 1 || !z) return { x: mat.ball.x, y: mat.ball.y };
-  return { x: ((z.x + z.w / 2) / 100) * W, y: ((z.y + z.h / 2) / 100) * H };
-}
+/** Kde na podložce leží míč v zóně (společné pravidlo s kreslením podložky). */
+export const spot = (mat, id) => zonePoint(mat, id);
 
 /** Strana zóny vůči výchozímu míči: 'left' | 'right' | null (střed). */
 export function sideOf(mat, id) {
@@ -169,6 +163,8 @@ function lead(drill, mat, pattern) {
   if (n < 2) return null;
   const sides = pattern.map((z) => (atHome(z) ? 'home' : sideOf(mat, z)));
   if (sides.some((sd) => !sd) || !sides.some((sd) => sd !== 'home')) return null;
+  // míč se vede od sebe nebo do strany: zóna za míčem (blíž k hráči) by dala nesmyslný směr „dozadu“ (Diamond X)
+  if (pattern.some((z) => spot(mat, z).y - home.y > mat.ball.r)) return null;
   // cvik na jednu nohu vede míč jen na její stranu; cvik na obě nohy potřebuje zóny vlevo i vpravo (jinak zůstane dosavadní ukázka)
   if (single ? sides.some((sd) => sd !== 'home' && sd !== drill.foot) : !(sides.includes('left') && sides.includes('right'))) return null;
   const { R, wid } = geom(mat);

@@ -13,6 +13,18 @@
   "id": "color-dots",
   "name": "Barevné puky",
   "note": "Černá podložka s pěti barevnými body (zóny 1–5) a bílými cestami; zóna 6 tu není, cviky s ní se přeskočí.",
+  "drillPatterns": {
+    "diag-right": [
+      1,
+      4
+    ],
+    "diag-both": [
+      1,
+      3,
+      1,
+      4
+    ]
+  },
   "zones": [
     {
       "id": 1,

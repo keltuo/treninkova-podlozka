@@ -29,11 +29,19 @@ export function patternFor(drill, mat) {
   return drill.pattern.every((z) => ids.has(z)) ? drill.pattern : null;
 }
 
-/** Střed zóny na podložce (střed čísla; zóna 1 = míč). */
+/**
+ * Kde na podložce leží míč v zóně: střed čísla; bez čísla ballAt ze zóny, zóna 1 = tištěný míč, jinak střed zóny.
+ * Stejné pravidlo používá kreslení (MatView). Podložky bez čísel (Barevné puky, CitySports) dřív vracely pro každou
+ * zónu polohu míče, takže směr mezi zónami vycházel vždy stejně.
+ */
 export function zonePoint(mat, id) {
   const b = (mat.badges || []).find((x) => x.zone === id);
   if (b) return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-  return { x: mat.ball.x, y: mat.ball.y };
+  const z = (mat.zones || []).find((x) => x.id === id);
+  if (z && z.ballAt) return { x: z.ballAt.x, y: z.ballAt.y };
+  if (id === 1 || !z) return { x: mat.ball.x, y: mat.ball.y };
+  const [W, H] = mat.viewBox;
+  return { x: ((z.x + z.w / 2) / 100) * W, y: ((z.y + z.h / 2) / 100) * H };
 }
 
 /** Klíč hlášky se směrem pohybu ze zóny "from" do zóny "to" (hráč stojí dole za míčem: nahoře = dopředu). */
