@@ -4,6 +4,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## Nevydáno
 
+### Opraveno
+- Trénink: ukázku před cvikem jde přeskočit rovnou na odpočet, tlačítkem Přeskočit ukázku dole nebo v pauze (ovladač: OK a Přeskočit ukázku).
+
 ## 1.7.0 – 2026-12-14
 
 ### Změněno

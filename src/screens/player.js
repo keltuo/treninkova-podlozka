@@ -112,6 +112,9 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     ctlBtn('Zpět do pauzy', () => setPaused(true, true), pk, false);
     ctlBtn('▶ Pokračovat', () => setPaused(false), pk);
   }
+  // ukázku před cvikem jde v tréninku přeskočit rovnou na odpočet (dotykem tady, na ovladači přes pauzu)
+  const bSkip = ctlBtn('Přeskočit ukázku ▶', () => skipPreview(), foot);
+  bSkip.style.display = 'none';
   const voiceButton = ctlBtn('', toggleInstructions, foot);
   voiceButton.setAttribute('aria-label', 'Hlas v ukázce');
   voiceButton.setAttribute('aria-keyshortcuts', '0');
@@ -132,7 +135,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
   const tvPlay = tvBtn('Stop', () => tvToggle());
   const tvFwd = tvBtn('Krok vpřed', () => tvStep(1));
   const tvBtns = [tvBack, tvPlay, tvFwd];
-  foot.append(pill, ctl, tvRow, voiceButton, pk, hint);
+  foot.append(pill, ctl, tvRow, voiceButton, bSkip, pk, hint);
   foot.style.flexWrap = 'wrap';
   foot.style.gap = u(0.5);
 
@@ -324,6 +327,10 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     step(0);
   }
 
+  // Přeskočit jde jen ukázku před cvikem v tréninku; ukázka z katalogu a z pauzy se zavírá svým tlačítkem.
+  const canSkip = () => phase === 'preview' && !demo && !peek;
+  function skipPreview() { if (canSkip() && !paused) { stopVoice(); enter('countdown'); } }
+
   function enter(p, again = false, slowAgain = again, loop = false) {
     silence();
     phase = p; slow = p === 'preview' && again && slowAgain;
@@ -332,6 +339,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     const d = drill();
     fw = p === 'preview' ? footworkFor(d, matCfg, pat(d), profile.hand) : null;
     paintVoice();
+    bSkip.style.display = canSkip() ? '' : 'none';
     ctl.style.display = fw || demo ? 'flex' : 'none'; // ukázka z katalogu má Pomalu a Znovu i u cviků bez práce nohou
     bHold.style.display = bStep.style.display = fw ? '' : 'none';
     hint.textContent = demo ? (fw ? 'OK = zavřít' : 'OK = zavřít · ↑ = pomalu') : peek ? (fw ? 'OK = zpět do pauzy' : 'OK = zpět do pauzy · ↑ = pomalu') : p === 'preview' && !fw ? 'OK = pauza · ↑ = ukázat pomalu · Zpět = konec' : 'OK = pauza · Zpět = konec';
@@ -462,6 +470,7 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     ({ phase, t, beat, cdLast, curPass, wf, slow, fw, fwSerial, fwZone, hold } = s);
     setPill(s.pill.text, s.pill.strong); task.textContent = s.task; big.textContent = s.big; arc.setAttribute('stroke-dashoffset', s.arc);
     segFill.forEach((f, i) => { f.style.width = s.segs[i]; });
+    bSkip.style.display = canSkip() ? '' : 'none';
     hint.textContent = s.hint; hint.style.display = ''; ctl.style.display = s.ctl; pk.style.display = 'none'; bHold.textContent = s.holdLabel;
     // podložka se vrátí do stavu před ukázkou: při hře se znovu nakreslí poslední úder (bez hlasu), ukázka před cvikem se dokreslí sama
     const d = drill();
@@ -495,7 +504,9 @@ export default function player({ profile, workout, mat: matCfg, tempoMul = 1, de
     });
     const paintMus = () => { mus.textContent = getVolume('music') > 0 ? 'Hudba: zapnuto' : 'Hudba: vypnuto'; };
     paintMus();
-    row.append(go1, show, mus, stop); overlay.append(tt, row); el.appendChild(overlay);
+    row.append(go1, show);
+    if (canSkip()) row.append(btn('Přeskočit ukázku', 'btn', () => { setPaused(false); skipPreview(); }));
+    row.append(mus, stop); overlay.append(tt, row); el.appendChild(overlay);
     overlay.addEventListener('click', (e) => e.stopPropagation());
     go1.focus();
     onBack(() => setPaused(false));
