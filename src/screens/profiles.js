@@ -1,3 +1,4 @@
+import { canFullscreen, isFullscreen, toggleFullscreen } from '../core/fullscreen.js';
 import { h, btn, u, jerseyEl, icon, KIT_STYLES } from '../ui/dom.js';
 import { updateDot } from '../core/update.js';
 import { faceChooser, lookToggle } from '../ui/faces.js';
@@ -52,6 +53,14 @@ export default function profiles(_p, { go }) {
     how.style.minHeight = u(5.6); how.style.fontSize = u(1.9); how.style.opacity = 0.85;
     const foot = h('div', 'flex flex-wrap justify-center'); foot.style.gap = u(1.6);
     foot.append(how, parent);
+    if (canFullscreen()) { // jen v prohlížeči: schová lištu s adresou
+      const fs = btn('', 'btn', async () => { await toggleFullscreen(); paintFs(); });
+      fs.style.minHeight = u(5.6); fs.style.fontSize = u(1.9); fs.style.opacity = 0.85;
+      const paintFs = () => { fs.innerHTML = isFullscreen() ? `${icon('unfull')}Ukončit celou obrazovku` : `${icon('full')}Celá obrazovka`; };
+      const onFs = () => { if (!fs.isConnected) document.removeEventListener('fullscreenchange', onFs); else paintFs(); }; // i po klávese Esc
+      document.addEventListener('fullscreenchange', onFs);
+      paintFs(); foot.append(fs);
+    }
     el.append(foot);
     (el.querySelector('[data-autofocus]') || add).focus();
   })();

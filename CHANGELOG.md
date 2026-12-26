@@ -6,6 +6,9 @@ Přehled změn aplikace Tréninková podložka. Formát vychází z [Keep a Chan
 
 ## 1.7.1 – 2026-12-26
 
+### Přidáno
+- Web: v prohlížeči je na výběru hráče tlačítko Celá obrazovka. V aplikaci pro Android a v nainstalované webové aplikaci se neukazuje.
+
 ### Opraveno
 - Trénink: ukázku před cvikem jde přeskočit rovnou na odpočet, tlačítkem Přeskočit ukázku dole nebo v pauze (ovladač: OK a Přeskočit ukázku).
 
